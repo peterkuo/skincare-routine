@@ -73,3 +73,11 @@ node tools/preview.mjs
 - **已知限制**：Beta 版 UI 僅提供 `en` / `zh-TW` 雙語；其他瀏覽器語系自動退回英文 UI（但 `tools/directory-names.json` 已齊全 18 語系）。本工具僅供一般保養參考，不構成醫療診斷；處方級外用／口服藥物請遵醫囑。
 - **待實機測試**：iPhone / iPad Safari 加入主畫面、頂端安全區清晰度、螢幕鍵盤輸入遮擋與捲動、Android Chrome 安裝與多份捷徑行為。
 - **下一步**：由 **GH 發布員**單線建倉、推送、啟用 Pages、線上驗收與投遞 `directory-queue`。日後轉正（移除 `Beta`）前補齊 18 語系 UI 並執行 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T15:20:14.834Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/skincare-routine（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/skincare-routine/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs skincare-routine --sync --queue` 投遞至 `webApps` 待合批收錄。
