@@ -81,3 +81,10 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/skincare-routine/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs skincare-routine --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 P0/P1 修繕（v002 · Beta，2026-12-27）
+- **修復 `LIVE_HIDDEN_BUG`（R105）**：於 `style.css` 新增全域 `[hidden] { display: none !important; }`，解決 `#stepDeleteBtn.btn-danger-ghost` 穿透顯示。
+- **移除 2 處原生對話框（R099）**：`app.js` 匯入備份與恢復預設兩處 `window.confirm()` 改為自訂 `<dialog id="confirmDialog">`；`#helpDialog` 移至 `<dialog>` 首位（R168）。
+- **放大手機觸控熱區**：`.btn-inline` 與手機 `.mini-btn`／`.filter-chip`／`.ing-toggle` 全擴至 `≥44×44px`（`smallCount` 由 7 降至 `0`）。
+- **消除 Beta 雙語 `i18n-missing-key` 雜訊**：`locales.js` 針對非 `en`/`zh-TW` 的 16 語系自動補齊缺少的應用程式鍵（保留各語系原生共用殼層字串），`stability-lint` 由 2,003 error 降至 0 error / 0 warn。
+- **驗收**：`verify.mjs` 19/19、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates；已封存 `history/v001.html`。

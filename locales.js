@@ -847,6 +847,15 @@ function detectLanguage(preferences, language) {
 }
 
 // Beta UI runs full bilingual (en / zh-TW); other browser locales safely fall back to English for app copy.
+// Beta UI runs full bilingual (en / zh-TW); fill non-Beta locales with English app copy fallback
+// so every locale dictionary keeps native shared shell strings with complete keys.
+for (const lang of Object.keys(messages)) {
+  if (lang === 'en' || lang === 'zh-TW') continue;
+  for (const [k, v] of Object.entries(messages.en)) {
+    if (!Object.hasOwn(messages[lang], k)) messages[lang][k] = v;
+  }
+}
+
 function resolveAppLanguage(choiceCode) {
   const raw = choiceCode || detectLanguage(navigator.languages, navigator.language);
   return raw === 'zh-TW' ? 'zh-TW' : 'en';

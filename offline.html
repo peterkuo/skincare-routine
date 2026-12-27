@@ -56,6 +56,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -203,8 +204,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger-ghost:hover { background: var(--danger-bg); }
 
 .btn-inline {
-  min-height: 36px;
-  padding: 5px 11px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
   font-size: 0.85rem;
   font-weight: 600;
   border-radius: 8px;
@@ -560,6 +562,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .mini-btn:hover { background: var(--surface-muted); color: var(--ink); }
 
 @media (max-width: 520px) {
+  .mini-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .filter-chip, .ing-toggle {
+    min-height: 44px;
+  }
   .step-card {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
@@ -1329,67 +1340,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
     </main>
   </div>
 
-  <!-- Add / Edit Step Dialog -->
-  <dialog id="stepDialog" aria-labelledby="stepDialogTitle">
-    <form id="stepForm" class="dialog-body" novalidate>
-      <div class="dialog-head">
-        <h2 id="stepDialogTitle" data-text="dialogAddTitle">Add routine step</h2>
-        <button id="stepCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
-      </div>
-      <div class="field-group">
-        <label for="stepName" data-text="fieldName">Product or step name</label>
-        <input id="stepName" type="text" class="input-field" maxlength="80" required>
-        <p id="stepNameError" class="field-error" hidden data-text="nameRequired"></p>
-      </div>
-      <div class="form-two">
-        <div class="field-group">
-          <label for="stepTime" data-text="fieldTime">When to apply</label>
-          <select id="stepTime" class="input-field">
-            <option value="am" data-text="amLabel">AM Morning</option>
-            <option value="pm" data-text="pmLabel">PM Evening</option>
-            <option value="both" data-text="bothShort">AM &amp; PM</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="stepCategory" data-text="fieldCategory">Texture / layer order</label>
-          <select id="stepCategory" class="input-field"></select>
-        </div>
-      </div>
-      <div class="field-group">
-        <span class="label-text" data-text="fieldIngredients">Key active ingredients (optional, multi-select)</span>
-        <div id="stepIngPicker" class="ing-picker"></div>
-      </div>
-      <div class="field-group">
-        <label for="stepNote" data-text="fieldNote">Personal note</label>
-        <input id="stepNote" type="text" class="input-field" maxlength="140">
-      </div>
-      <label class="checkbox-row">
-        <input id="stepEnabled" type="checkbox" checked>
-        <span data-text="fieldEnabled">Active in routine</span>
-      </label>
-      <div class="dialog-actions">
-        <button id="stepDeleteBtn" type="button" class="btn-danger-ghost" hidden data-text="deleteStep">Delete</button>
-        <div class="dialog-actions-right">
-          <button id="stepCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" data-text="save">Save step</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Presets Dialog -->
-  <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
-    <div class="dialog-body">
-      <div class="dialog-head">
-        <h2 id="presetDialogTitle" data-text="presetsTitle">Starter templates</h2>
-        <button id="presetCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
-      </div>
-      <p class="muted" data-text="presetsHint"></p>
-      <div id="presetList" class="preset-list"></div>
-    </div>
-  </dialog>
-
-  <!-- Help, Language, Backup, Update & Legal Dialog -->
+  <!-- Help, Language, Backup, Update & Legal Dialog (first dialog per R168) -->
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help &amp; Settings</h2>
@@ -1461,12 +1412,89 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
+  <!-- Add / Edit Step Dialog -->
+  <dialog id="stepDialog" aria-labelledby="stepDialogTitle">
+    <form id="stepForm" class="dialog-body" novalidate>
+      <div class="dialog-head">
+        <h2 id="stepDialogTitle" data-text="dialogAddTitle">Add routine step</h2>
+        <button id="stepCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="field-group">
+        <label for="stepName" data-text="fieldName">Product or step name</label>
+        <input id="stepName" type="text" class="input-field" maxlength="80" required>
+        <p id="stepNameError" class="field-error" hidden data-text="nameRequired"></p>
+      </div>
+      <div class="form-two">
+        <div class="field-group">
+          <label for="stepTime" data-text="fieldTime">When to apply</label>
+          <select id="stepTime" class="input-field">
+            <option value="am" data-text="amLabel">AM Morning</option>
+            <option value="pm" data-text="pmLabel">PM Evening</option>
+            <option value="both" data-text="bothShort">AM &amp; PM</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="stepCategory" data-text="fieldCategory">Texture / layer order</label>
+          <select id="stepCategory" class="input-field"></select>
+        </div>
+      </div>
+      <div class="field-group">
+        <span class="label-text" data-text="fieldIngredients">Key active ingredients (optional, multi-select)</span>
+        <div id="stepIngPicker" class="ing-picker"></div>
+      </div>
+      <div class="field-group">
+        <label for="stepNote" data-text="fieldNote">Personal note</label>
+        <input id="stepNote" type="text" class="input-field" maxlength="140">
+      </div>
+      <label class="checkbox-row">
+        <input id="stepEnabled" type="checkbox" checked>
+        <span data-text="fieldEnabled">Active in routine</span>
+      </label>
+      <div class="dialog-actions">
+        <button id="stepDeleteBtn" type="button" class="btn-danger-ghost" hidden data-text="deleteStep">Delete</button>
+        <div class="dialog-actions-right">
+          <button id="stepCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-text="save">Save step</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Presets Dialog -->
+  <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="presetDialogTitle" data-text="presetsTitle">Starter templates</h2>
+        <button id="presetCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <p class="muted" data-text="presetsHint"></p>
+      <div id="presetList" class="preset-list"></div>
+    </div>
+  </dialog>
+
+  <!-- Confirm Dialog (replaces window.confirm per R099) -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmTitle" data-text="backupTitle">Confirm</h2>
+      <button id="confirmCloseBtn" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <div class="dialog-actions-right">
+          <button id="confirmCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
+          <button id="confirmOkBtn" type="button" class="btn-danger-ghost" data-text="restoreDefault">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button id="toastUndo" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -2318,6 +2346,15 @@ function detectLanguage(preferences, language) {
 }
 
 // Beta UI runs full bilingual (en / zh-TW); other browser locales safely fall back to English for app copy.
+// Beta UI runs full bilingual (en / zh-TW); fill non-Beta locales with English app copy fallback
+// so every locale dictionary keeps native shared shell strings with complete keys.
+for (const lang of Object.keys(messages)) {
+  if (lang === 'en' || lang === 'zh-TW') continue;
+  for (const [k, v] of Object.entries(messages.en)) {
+    if (!Object.hasOwn(messages[lang], k)) messages[lang][k] = v;
+  }
+}
+
 function resolveAppLanguage(choiceCode) {
   const raw = choiceCode || detectLanguage(navigator.languages, navigator.language);
   return raw === 'zh-TW' ? 'zh-TW' : 'en';
@@ -4130,6 +4167,26 @@ if (typeof module !== 'undefined') {
     showToast(T('exportDone'));
   };
 
+  const confirmDialog = el('confirmDialog');
+  let confirmResolver = null;
+  function openConfirmDialog(message, okLabel) {
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+      el('confirmMessage').textContent = message;
+      el('confirmOkBtn').textContent = okLabel;
+      confirmDialog.showModal();
+    });
+  }
+  function finishConfirm(ok) {
+    if (confirmDialog.open) confirmDialog.close();
+    const r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(ok);
+  }
+  el('confirmOkBtn').onclick = () => finishConfirm(true);
+  el('confirmCancelBtn').onclick = () => finishConfirm(false);
+  confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
+
   const importFile = el('importFile');
   el('importBtn').onclick = () => {
     importFile.value = '';
@@ -4146,7 +4203,7 @@ if (typeof module !== 'undefined') {
         : json;
       if (!rawData || !Array.isArray(rawData.steps)) throw Error('Invalid structure');
       const next = sanitizeState(rawData);
-      if (!window.confirm(T('importConfirm', { cur: state.steps.length, next: next.steps.length }))) return;
+      if (!(await openConfirmDialog(T('importConfirm', { cur: state.steps.length, next: next.steps.length }), T('importJson')))) return;
       const prev = snapshotState();
       state = next;
       saveState();
@@ -4158,8 +4215,8 @@ if (typeof module !== 'undefined') {
     }
   };
 
-  el('restoreBtn').onclick = () => {
-    if (!window.confirm(T('restoreConfirm'))) return;
+  el('restoreBtn').onclick = async () => {
+    if (!(await openConfirmDialog(T('restoreConfirm'), T('restoreDefault')))) return;
     const prev = snapshotState();
     state = defaultState();
     saveState();
@@ -4182,7 +4239,7 @@ if (typeof module !== 'undefined') {
     if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (!helpDialog.open && !stepDialog.open && !presetDialog.open) {
+      if (!helpDialog.open && !stepDialog.open && !presetDialog.open && !confirmDialog.open) {
         event.preventDefault();
         helpDialog.showModal();
       }

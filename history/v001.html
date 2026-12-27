@@ -1,0 +1,4235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Skincare Routine — offline AM/PM layering order, skin cycling planner, and active ingredient conflict checker.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Skincare Routine">
+  <meta property="og:description" content="Plan AM/PM layering order, skin cycling nights, and check retinoid, acid, and Vitamin C conflicts offline. No login, no ads.">
+  <title>Skincare Routine</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #fffdf9;
+  --surface-muted: #ede9df;
+  --ink: #2b2d28;
+  --ink-soft: #595c54;
+  --accent: #3a5a4a;
+  --accent-hover: #2f4b3d;
+  --accent-soft: #e6eee9;
+  --line: #ddd9cf;
+  --danger: #9f3a2f;
+  --danger-bg: #faeeeb;
+  --danger-border: #e4bbb5;
+  --warn: #865616;
+  --warn-bg: #fbf3e3;
+  --warn-border: #e5cba0;
+  --safe: #2b6043;
+  --safe-bg: #e9f2ec;
+  --safe-border: #bdd4c5;
+  --am-bg: #f4efe0;
+  --am-ink: #6a5627;
+  --pm-bg: #e8ecf3;
+  --pm-ink: #354764;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+@media (min-width: 900px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(1.22rem, 2.6vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.version-line {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.author-inline {
+  color: #6f7268;
+}
+
+/* Icons & Controls */
+.ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+button:active { filter: brightness(0.93); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 1.05rem;
+  flex: none;
+}
+
+.icon-btn:hover { background: var(--surface-muted); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fffdf9;
+  font-weight: 600;
+  padding: 10px 18px;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+.btn-secondary:hover { background: var(--surface-muted); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 8px 10px;
+}
+.btn-ghost:hover { background: var(--surface-muted); color: var(--ink); }
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger-border);
+  font-weight: 500;
+}
+.btn-danger-ghost:hover { background: var(--danger-bg); }
+
+.btn-inline {
+  min-height: 36px;
+  padding: 5px 11px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.btn-inline:hover { background: var(--surface-muted); }
+.analysis-card.avoid .btn-inline {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+.analysis-card.avoid .btn-inline:hover {
+  background: #fff8f6;
+}
+.analysis-card.caution .btn-inline {
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+.analysis-card.caution .btn-inline:hover {
+  background: #fffaf0;
+}
+
+/* Segmented Primary Navigation */
+.seg-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+
+.seg-btn {
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 8px 6px;
+  min-height: var(--tap-min);
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(43, 45, 40, 0.08);
+}
+
+/* Views */
+.view[hidden] { display: none; }
+
+.routine-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 859px) {
+  .routine-side-col {
+    order: -1;
+  }
+}
+
+@media (min-width: 860px) {
+  .routine-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.95fr);
+    gap: 20px;
+  }
+  .routine-side-col {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.routine-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* AM / PM Slot Switch */
+.slot-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.slot-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.95rem;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 10px;
+}
+
+.slot-btn.active[id="slotAm"] {
+  background: var(--am-bg);
+  border-color: #d7cca9;
+  color: var(--am-ink);
+}
+
+.slot-btn.active[id="slotPm"] {
+  background: var(--pm-bg);
+  border-color: #bdc9db;
+  color: var(--pm-ink);
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(43, 45, 40, 0.08);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tonight cycle mini bar */
+.tonight-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+.tonight-bar[hidden] { display: none; }
+.tonight-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Analysis / Conflict Panel */
+.analysis-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analysis-card {
+  border-radius: var(--radius);
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analysis-card.safe {
+  background: var(--safe-bg);
+  border-color: var(--safe-border);
+  color: var(--safe);
+}
+
+.analysis-card.avoid {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.analysis-card.caution {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.analysis-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.issue-item {
+  border-top: 1px solid rgba(43, 45, 40, 0.1);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.89rem;
+  color: var(--ink);
+}
+
+.issue-pair {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.issue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.synergy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+/* Step List */
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.step-card.has-avoid {
+  border-color: var(--danger-border);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.step-card.is-paused {
+  opacity: 0.62;
+  background: #f2efe8;
+}
+
+.step-card.is-done {
+  background: #f3f6f4;
+}
+
+.step-card.is-done .step-name {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+
+.check-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-num {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.step-check {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 50%;
+  border: 1.8px solid #b8b3a6;
+  background: var(--surface);
+  color: transparent;
+  padding: 0;
+}
+
+.step-check[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf9;
+}
+
+.step-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.step-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.step-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.step-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+}
+
+.order-btns {
+  display: flex;
+  gap: 2px;
+}
+
+.mini-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+}
+.mini-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+@media (max-width: 520px) {
+  .step-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .step-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .mini-btn {
+    width: var(--tap-min);
+    height: var(--tap-min);
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+  }
+}
+
+/* Badges & Tags */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-cat {
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+.badge-ing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.badge-avoid {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+.badge-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+}
+.badge-safe {
+  background: var(--safe-bg);
+  color: var(--safe);
+  border: 1px solid var(--safe-border);
+}
+.badge-am {
+  background: var(--am-bg);
+  color: var(--am-ink);
+}
+.badge-pm {
+  background: var(--pm-bg);
+  color: var(--pm-ink);
+}
+
+/* Action Bar */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.action-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Empty State */
+.empty-card, .panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.empty-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.empty-card[hidden] { display: none; }
+.empty-title { margin: 0; font-weight: 700; }
+.empty-desc { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+/* Cycling View */
+.cycle-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cycle-head h2 { margin: 0 0 4px; font-size: 1.18rem; }
+.cycle-head p { margin: 0; font-size: 0.92rem; }
+
+.cycle-start-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cycle-start-box label { font-size: 0.84rem; color: var(--ink-soft); font-weight: 600; }
+
+.inline-row, .inline-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inline-wrap { flex-wrap: wrap; }
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.template-card {
+  text-align: left;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.template-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.template-card strong { font-size: 0.96rem; }
+.template-card span { font-size: 0.84rem; color: var(--ink-soft); font-weight: 400; }
+
+.cycle-board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section-head h3 { margin: 0; font-size: 1rem; }
+
+.cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .cycle-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.day-cell {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 66px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.day-cell.selected {
+  border: 2px solid var(--accent);
+}
+.day-cell.today {
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.day-cell[data-night="exfoliate"] { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+.day-cell[data-night="retinoid"] { background: var(--pm-bg); border-color: #bdc9db; color: var(--pm-ink); }
+.day-cell[data-night="recovery"] { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe); }
+.day-date { font-size: 0.78rem; font-weight: 700; }
+.day-wd { font-size: 0.72rem; opacity: 0.85; }
+.day-kind { font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+
+.cycle-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.cycle-detail-list ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+  font-size: 0.9rem;
+}
+
+.safety-note {
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+/* Ingredient Library */
+.checker-card h2 { margin: 0 0 10px; font-size: 1.08rem; }
+.pair-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: end;
+}
+.pair-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tap-min);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+@media (max-width: 600px) {
+  .pair-controls {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .pair-plus { height: 20px; }
+}
+
+.pair-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.92rem;
+}
+.pair-result.avoid { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+.pair-result.caution { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+.pair-result.synergy, .pair-result.safe { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe); }
+.pair-result p { margin: 4px 0 0; color: var(--ink); }
+
+.library-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf9;
+}
+
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.ing-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ing-card h3 { margin: 0; font-size: 0.98rem; line-height: 1.3; }
+.ing-card p { margin: 0; font-size: 0.86rem; color: var(--ink-soft); }
+.ing-rel { font-size: 0.82rem; color: var(--ink); }
+.ing-rel strong { font-weight: 600; }
+.ing-card .btn-secondary { margin-top: auto; width: 100%; }
+
+/* Forms & Inputs */
+.input-field {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #c9c4b8;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.input-field:focus {
+  border-color: var(--accent);
+}
+#language {
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.field-group label, .label-text {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-error {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--danger);
+}
+
+.form-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .form-two { grid-template-columns: 1fr; }
+}
+
+.ing-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ing-toggle {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.ing-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf9;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Dialogs */
+dialog {
+  width: min(94vw, 34rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(43, 45, 40, 0.18);
+}
+dialog::backdrop {
+  background: rgba(34, 38, 34, 0.42);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.dialog-actions-right {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.preset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.preset-item strong { display: block; font-size: 0.95rem; }
+.preset-item p { margin: 2px 0 0; font-size: 0.84rem; color: var(--ink-soft); }
+
+/* Help Dialog Specific */
+.help-top-controls {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 480px) {
+  .help-top-controls { grid-template-columns: 1fr; }
+}
+
+.help-section {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.help-section h3 { margin: 0 0 8px; font-size: 1rem; }
+.help-section h4 { margin: 12px 0 4px; font-size: 0.92rem; }
+.help-section p { margin: 4px 0 10px; font-size: 0.92rem; line-height: 1.55; }
+.rich-p strong { font-weight: 700; color: var(--ink); }
+
+#update[hidden] { display: none; }
+#update {
+  width: 100%;
+  background: var(--surface-muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+}
+
+#offline {
+  display: flex;
+  width: 100%;
+  margin-top: 10px;
+  text-decoration: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--safe-border);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#versions {
+  margin-block: 12px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 10px; font-size: 0.9rem; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a, #allVersions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-muted);
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+}
+#allVersions { width: 100%; margin-top: 6px; }
+#versions [hidden] { display: none; }
+
+footer {
+  padding-top: 14px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+footer p { margin: 0 0 8px; }
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+/* Error Banner */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.banner[hidden] { display: none; }
+
+/* Utilities */
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.86rem; }
+.tiny { font-size: 0.78rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+/* Top-layer Toast (R098) with optional Undo (R099) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 28rem);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+#toast:popover-open, #toast.show {
+  display: inline-flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+#toastUndo {
+  min-height: 32px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f2ece0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+#toastUndo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="appTitle" data-text="appTitle">Skincare Routine</h1>
+        <small id="version" class="version-line" dir="ltr"><span id="versionCode">v001</span> · Beta <span class="author-inline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <nav class="seg-nav" role="tablist" aria-label="Main views">
+      <button id="tabRoutine" type="button" role="tab" aria-selected="true" aria-controls="viewRoutine" class="seg-btn active">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <span data-text="tabRoutine">Routine</span>
+      </button>
+      <button id="tabCycle" type="button" role="tab" aria-selected="false" aria-controls="viewCycle" class="seg-btn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span data-text="tabCycle">Cycling</span>
+      </button>
+      <button id="tabLibrary" type="button" role="tab" aria-selected="false" aria-controls="viewLibrary" class="seg-btn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
+        <span data-text="tabLibrary">Ingredients</span>
+      </button>
+    </nav>
+
+    <main id="mainContent">
+      <!-- Fatal fallback banner -->
+      <section id="errorBanner" class="banner banner-avoid" hidden>
+        <span data-text="fatalError">Something went wrong displaying this view.</span>
+        <button id="reloadBtn" type="button" class="btn-inline" data-text="reloadApp">Reload app</button>
+      </section>
+
+      <!-- VIEW 1: AM / PM Routine -->
+      <section id="viewRoutine" role="tabpanel" aria-labelledby="tabRoutine" class="view active">
+        <div class="routine-layout">
+          <div class="routine-main-col">
+            <div class="slot-row">
+              <div class="slot-switch" role="group" aria-label="Time slot">
+                <button id="slotAm" type="button" class="slot-btn" aria-pressed="false">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span data-text="amLabel">AM Morning</span>
+                  <span id="amCount" class="count-pill" dir="ltr">0</span>
+                </button>
+                <button id="slotPm" type="button" class="slot-btn active" aria-pressed="true">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                  <span data-text="pmLabel">PM Evening</span>
+                  <span id="pmCount" class="count-pill" dir="ltr">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="tonightBar" class="tonight-bar"></div>
+
+            <ol id="stepList" class="step-list" aria-live="polite"></ol>
+
+            <div id="emptyState" class="empty-card" hidden>
+              <p class="empty-title" data-text="noStepsTitle">No steps in this slot yet</p>
+              <p class="empty-desc" data-text="noStepsDesc">Add your cleanser, actives, moisturizer, or load a starter template.</p>
+              <button id="emptyTemplateBtn" type="button" class="btn-secondary" data-text="loadTemplate">Choose template</button>
+            </div>
+
+            <div class="action-bar">
+              <button id="addStepBtn" type="button" class="btn-primary">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-text="addStep">Add step</span>
+              </button>
+              <div class="action-secondary">
+                <button id="sortBtn" type="button" class="btn-secondary" data-text="sortOrder">Auto-sort</button>
+                <button id="presetsBtn" type="button" class="btn-secondary" data-text="presets">Templates</button>
+                <button id="resetChecksBtn" type="button" class="btn-ghost" data-text="resetChecks">Reset checks</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="routine-side-col" aria-label="Conflict & layering check">
+            <div id="analysisPanel" class="analysis-panel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Skin Cycling -->
+      <section id="viewCycle" role="tabpanel" aria-labelledby="tabCycle" class="view" hidden>
+        <div class="cycle-head">
+          <div>
+            <h2 data-text="cycleTitle">Skin Cycling Schedule</h2>
+            <p class="muted" data-text="cycleDesc">Rotate acids, retinoids, and recovery nights to avoid stacking harsh actives on the same evening.</p>
+          </div>
+          <div class="cycle-start-box">
+            <label for="cycleStartDate" data-text="cycleStartLabel">Cycle start date</label>
+            <div class="inline-row">
+              <input id="cycleStartDate" type="date" class="input-field">
+              <button id="cycleTodayBtn" type="button" class="btn-secondary" data-text="cycleResetToday">Start today</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cycleTemplates" class="template-grid"></div>
+
+        <div class="cycle-board">
+          <div class="section-head">
+            <h3 data-text="cycleScheduleTitle">14-day plan</h3>
+            <span id="cycleTodayTag" class="badge badge-safe"></span>
+          </div>
+          <p class="muted small" data-text="cycleTapHint">Tap any day to preview steps or override tonight's focus.</p>
+          <div id="cycleGrid" class="cycle-grid"></div>
+        </div>
+
+        <div id="cycleDayDetail" class="panel-card"></div>
+        <p class="safety-note" data-text="cycleSafety"></p>
+      </section>
+
+      <!-- VIEW 3: Ingredient Library & Checker -->
+      <section id="viewLibrary" role="tabpanel" aria-labelledby="tabLibrary" class="view" hidden>
+        <div class="panel-card checker-card">
+          <h2 data-text="pairTitle">Quick Ingredient Checker</h2>
+          <div class="pair-controls">
+            <div class="field-group">
+              <label for="pairA" data-text="pairPickA">Ingredient A</label>
+              <select id="pairA" class="input-field"></select>
+            </div>
+            <span class="pair-plus" aria-hidden="true">+</span>
+            <div class="field-group">
+              <label for="pairB" data-text="pairPickB">Ingredient B</label>
+              <select id="pairB" class="input-field"></select>
+            </div>
+          </div>
+          <div id="pairResult" class="pair-result" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="library-toolbar">
+          <input id="libSearch" type="search" class="input-field" placeholder="Search ingredients…">
+          <div id="libFilters" class="chip-row" role="group" aria-label="Filter ingredients"></div>
+        </div>
+
+        <div id="libList" class="lib-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Step Dialog -->
+  <dialog id="stepDialog" aria-labelledby="stepDialogTitle">
+    <form id="stepForm" class="dialog-body" novalidate>
+      <div class="dialog-head">
+        <h2 id="stepDialogTitle" data-text="dialogAddTitle">Add routine step</h2>
+        <button id="stepCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="field-group">
+        <label for="stepName" data-text="fieldName">Product or step name</label>
+        <input id="stepName" type="text" class="input-field" maxlength="80" required>
+        <p id="stepNameError" class="field-error" hidden data-text="nameRequired"></p>
+      </div>
+      <div class="form-two">
+        <div class="field-group">
+          <label for="stepTime" data-text="fieldTime">When to apply</label>
+          <select id="stepTime" class="input-field">
+            <option value="am" data-text="amLabel">AM Morning</option>
+            <option value="pm" data-text="pmLabel">PM Evening</option>
+            <option value="both" data-text="bothShort">AM &amp; PM</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="stepCategory" data-text="fieldCategory">Texture / layer order</label>
+          <select id="stepCategory" class="input-field"></select>
+        </div>
+      </div>
+      <div class="field-group">
+        <span class="label-text" data-text="fieldIngredients">Key active ingredients (optional, multi-select)</span>
+        <div id="stepIngPicker" class="ing-picker"></div>
+      </div>
+      <div class="field-group">
+        <label for="stepNote" data-text="fieldNote">Personal note</label>
+        <input id="stepNote" type="text" class="input-field" maxlength="140">
+      </div>
+      <label class="checkbox-row">
+        <input id="stepEnabled" type="checkbox" checked>
+        <span data-text="fieldEnabled">Active in routine</span>
+      </label>
+      <div class="dialog-actions">
+        <button id="stepDeleteBtn" type="button" class="btn-danger-ghost" hidden data-text="deleteStep">Delete</button>
+        <div class="dialog-actions-right">
+          <button id="stepCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-text="save">Save step</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Presets Dialog -->
+  <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="presetDialogTitle" data-text="presetsTitle">Starter templates</h2>
+        <button id="presetCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <p class="muted" data-text="presetsHint"></p>
+      <div id="presetList" class="preset-list"></div>
+    </div>
+  </dialog>
+
+  <!-- Help, Language, Backup, Update & Legal Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close" class="icon-btn">×</button>
+    </form>
+
+    <div class="help-top-controls">
+      <div class="field-group">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" class="input-field" aria-label="Language"></select>
+      </div>
+      <button id="shareBtn" type="button" class="btn-secondary">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span data-text="shareTool">Share this tool</span>
+      </button>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="backupTitle">Local backup &amp; restore</h3>
+      <p class="muted small" data-text="backupDesc"></p>
+      <div class="inline-wrap">
+        <button id="exportBtn" type="button" class="btn-secondary" data-text="exportJson">Export JSON</button>
+        <button id="importBtn" type="button" class="btn-secondary" data-text="importJson">Import JSON</button>
+        <button id="restoreBtn" type="button" class="btn-danger-ghost" data-text="restoreDefault">Reset to starter example</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="muted tiny" data-text="backupNotice"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="guideTitle">How it works</h3>
+      <p class="rich-p" data-rich="guideOrder"></p>
+      <p class="rich-p" data-rich="guideConflicts"></p>
+      <p class="rich-p" data-rich="guideDisclaimer"></p>
+      <p class="rich-p" data-rich="guidePrivacy"></p>
+    </section>
+
+    <section class="help-section">
+    <p data-text="fixedVersion"></p>
+    </section>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=skincare-routine&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Shared 18-locale template strings + complete Beta bilingual (en / zh-TW) UI strings.
+const APP_LANGS = ['en', 'zh-TW'];
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Skincare Routine",
+    "appDesc": "Plan AM/PM layering order, skin cycling nights, and check active ingredient conflicts offline.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "shareTool": "Share this tool",
+    "shareCopied": "Tool link copied (no routine data included).",
+    "shareText": "Skincare Routine — offline AM/PM layering order, skin cycling planner & ingredient conflict checker.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add. Toggle “Open as Web App” if shown.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "installMulti": "On iPhone/iPad, each Home Screen icon keeps its own separate local routine (for example, seasonal lists). On Android Chrome, shortcuts usually share the same local data.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    // Navigation & Routine
+    "tabRoutine": "Routine",
+    "tabCycle": "Cycling",
+    "tabLibrary": "Ingredients",
+    "amLabel": "AM Morning",
+    "pmLabel": "PM Evening",
+    "amShort": "AM",
+    "pmShort": "PM",
+    "bothShort": "AM & PM",
+    "addStep": "Add step",
+    "sortOrder": "Auto-sort",
+    "sortedDone": "Sorted thin-to-thick.",
+    "presets": "Templates",
+    "resetChecks": "Reset checks",
+    "checksCleared": "Today's checkmarks cleared.",
+    "noStepsTitle": "No steps in this slot yet",
+    "noStepsDesc": "Add your cleanser, actives, moisturizer, or load a starter template.",
+    "loadTemplate": "Choose template",
+    // Checks & Warnings
+    "statusAllClear": "No conflicts detected in this slot",
+    "statusAllClearSub": "Layering order follows thin-to-thick guidelines.",
+    "statusAvoidCount": "{n} conflict(s) to separate",
+    "statusCautionCount": "{n} pairing(s) to watch",
+    "statusOrderTip": "Layering order can be smoothed (thin → thick).",
+    "statusSynergy": "Good pairings:",
+    "badgeAvoid": "Conflict",
+    "badgeCaution": "Watch",
+    "badgeInactive": "Paused",
+    "fixMoveAm": "Move to AM",
+    "fixMovePm": "Move to PM",
+    "fixPause": "Pause",
+    "fixCycle": "Open Cycling",
+    "fixSort": "Sort order",
+    "fixApplied": "Updated. Conflict check refreshed.",
+    "tonightLabel": "Tonight:",
+    "tonightViewCycle": "Adjust cycle",
+    "tonightOffPlan": "Active not in tonight's plan",
+    // Step Actions
+    "markDone": "Mark done",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "editStep": "Edit",
+    "deleteStep": "Delete",
+    "stepDeleted": "Removed “{name}”.",
+    "undo": "Undo",
+    "restored": "Restored.",
+    // Step Dialog
+    "dialogAddTitle": "Add routine step",
+    "dialogEditTitle": "Edit routine step",
+    "fieldName": "Product or step name",
+    "fieldNamePlaceholder": "e.g., Salicylic Acid 2% Serum",
+    "fieldTime": "When to apply",
+    "fieldCategory": "Texture / layer order",
+    "fieldIngredients": "Key active ingredients (optional, multi-select)",
+    "fieldNote": "Personal note (concentration, frequency, etc.)",
+    "fieldNotePlaceholder": "e.g., Pea-sized amount on dry skin",
+    "fieldEnabled": "Active in routine (uncheck to pause without deleting)",
+    "save": "Save step",
+    "cancel": "Cancel",
+    "nameRequired": "Please enter a product or step name.",
+    // Presets Dialog
+    "presetsTitle": "Starter templates",
+    "presetsHint": "Replacing your routine applies the template locally. You can undo right after.",
+    "applyPreset": "Apply",
+    "presetApplied": "Template applied.",
+    // Cycling
+    "cycleTitle": "Skin Cycling Schedule",
+    "cycleDesc": "Rotate acids, retinoids, and recovery nights to avoid stacking harsh actives on the same evening.",
+    "cycleStartLabel": "Cycle start date",
+    "cycleTodayIs": "Today is Night {n}",
+    "cycleResetToday": "Start today",
+    "cycleScheduleTitle": "14-day plan",
+    "cycleTapHint": "Tap any day to preview steps or override tonight's focus.",
+    "cycleOverrideLabel": "Selected day override",
+    "cycleFollowPattern": "Follow cycle",
+    "cycleIncluded": "Recommended tonight",
+    "cycleSkipped": "Pause tonight",
+    "cycleNoneIncluded": "No evening steps yet — add products in Routine.",
+    "cycleSafety": "General guidance only. If skin stings, flakes, or turns red, take extra recovery nights or consult a dermatologist.",
+    "todayBadge": "Today",
+    // Library
+    "pairTitle": "Quick Ingredient Checker",
+    "pairPickA": "Ingredient A",
+    "pairPickB": "Ingredient B",
+    "pairSame": "Choose two different ingredients to check layering compatibility.",
+    "pairAvoid": "Avoid same routine",
+    "pairCaution": "Use with caution",
+    "pairSynergy": "Great pairing",
+    "pairSafe": "Compatible",
+    "searchPlaceholder": "Search ingredients…",
+    "groupAll": "All",
+    "groupExfoliant": "Acids",
+    "groupBrighten": "Brightening",
+    "groupAcne": "Acne",
+    "groupRepair": "Repair & Calm",
+    "groupActive": "Retinoid",
+    "groupProtection": "SPF",
+    "bestAm": "Best: AM",
+    "bestPm": "Best: PM",
+    "bestBoth": "AM / PM",
+    "conflictsWith": "Avoid with:",
+    "pairsWith": "Pairs well with:",
+    "addToRoutine": "Add to routine",
+    // Help / Backup / Medical
+    "backupTitle": "Local backup & restore",
+    "backupDesc": "Your routine is stored only in this browser. Export a JSON file anytime to back up or move devices.",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "exportDone": "Backup downloaded.",
+    "importSuccess": "Backup restored ({n} steps).",
+    "importInvalid": "Invalid backup file. Your current routine was kept unchanged.",
+    "importConfirm": "Replace your current {cur} step(s) with {next} step(s) from this backup?",
+    "restoreDefault": "Reset to starter example",
+    "restoreConfirm": "Reset your routine to the starter example? You can undo right after or export JSON first.",
+    "guideTitle": "How it works",
+    "guideOrder": "**Layer thin to thick:** Cleanser → Toner → Exfoliant/Acid → Serum → Eye/Spot → Moisturizer → Facial Oil → **SPF (AM only)**.",
+    "guideConflicts": "**Separate strong actives:** This checker flags conflicting ingredients across **different** bottles in the same slot. Use **AM/PM split** or **Skin Cycling** to keep your barrier calm.",
+    "guideDisclaimer": "**Not medical advice:** This tool offers general cosmetic layering guidance only. For prescription treatments (e.g., tretinoin, isotretinoin, topical antibiotics), always follow your dermatologist’s instructions.",
+    "guidePrivacy": "**100% private & offline:** Zero accounts, zero ads, zero tracking of your products or notes. Nothing leaves your device.",
+    "installTitle": "Install as an app (PWA)",
+    "storageError": "Storage is unavailable or full; changes may not persist after closing.",
+    "fatalError": "Something went wrong displaying this view.",
+    "reloadApp": "Reload app",
+    "stepCount": "{n} steps",
+    "stepCountOne": "1 step",
+    "backupNotice": "Exported JSON contains only your routine steps and cycle settings."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "早晚護膚順序",
+    "appDesc": "離線排定早晚保養順序與刷酸輪休週期，自動檢查 A 醇、酸類、維 C 疊擦衝突。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與設定",
+    "close": "關閉",
+    "shareTool": "分享這個工具",
+    "shareCopied": "已複製工具連結（不含個人清單資料）。",
+    "shareText": "早晚護膚順序 — 免登入離線排定早晚保養、刷酸輪休週期與成分衝突檢查。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→ 開啟「打開為網頁 App」（若有）→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "installMulti": "在 iPhone / iPad 上，每份加入主畫面的圖示擁有獨立的本機空間（例如區分換季或家人清單）。Android Chrome 的多個捷徑通常共用同一份資料。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    // Navigation & Routine
+    "tabRoutine": "步驟",
+    "tabCycle": "週期",
+    "tabLibrary": "成分庫",
+    "amLabel": "AM 早間",
+    "pmLabel": "PM 晚間",
+    "amShort": "早間",
+    "pmShort": "晚間",
+    "bothShort": "早晚",
+    "addStep": "新增步驟",
+    "sortOrder": "整理順序",
+    "sortedDone": "已依由薄至厚重新排列。",
+    "presets": "套用範例",
+    "resetChecks": "重設勾選",
+    "checksCleared": "已清除今日完成勾選。",
+    "noStepsTitle": "這個時段還沒有保養步驟",
+    "noStepsDesc": "新增你的潔面、活性精華、乳霜，或先套用預設範本快速體驗。",
+    "loadTemplate": "選擇範本",
+    // Checks & Warnings
+    "statusAllClear": "目前時段未檢出成分衝突",
+    "statusAllClearSub": "步驟順序符合由薄至厚、先水後油原則。",
+    "statusAvoidCount": "發現 {n} 項建議錯開的疊擦衝突",
+    "statusCautionCount": "有 {n} 組搭配建議留意耐受或間隔",
+    "statusOrderTip": "質地順序可更順暢（建議由薄至厚）。",
+    "statusSynergy": "加乘好搭檔：",
+    "badgeAvoid": "衝突",
+    "badgeCaution": "留意",
+    "badgeInactive": "已暫停",
+    "fixMoveAm": "移至早間",
+    "fixMovePm": "移至晚間",
+    "fixPause": "暫停此項",
+    "fixCycle": "前往輪休週期",
+    "fixSort": "一鍵排序",
+    "fixApplied": "已調整，衝突檢查已更新。",
+    "tonightLabel": "今晚重點：",
+    "tonightViewCycle": "查看週期",
+    "tonightOffPlan": "非今晚週期建議活性",
+    // Step Actions
+    "markDone": "標記完成",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "editStep": "編輯",
+    "deleteStep": "刪除",
+    "stepDeleted": "已刪除「{name}」。",
+    "undo": "復原",
+    "restored": "已復原。",
+    // Step Dialog
+    "dialogAddTitle": "新增保養步驟",
+    "dialogEditTitle": "編輯保養步驟",
+    "fieldName": "產品或步驟名稱",
+    "fieldNamePlaceholder": "例如：水楊酸 2% 精華液",
+    "fieldTime": "使用時段",
+    "fieldCategory": "質地與步驟層級",
+    "fieldIngredients": "主要活性成分（選填，可複選）",
+    "fieldNote": "個人備註（濃度、頻率或體感）",
+    "fieldNotePlaceholder": "例如：乾臉薄擦一顆豌豆大小",
+    "fieldEnabled": "啟用此步驟（取消勾選可暫停而不刪除）",
+    "save": "儲存步驟",
+    "cancel": "取消",
+    "nameRequired": "請輸入產品或步驟名稱。",
+    // Presets Dialog
+    "presetsTitle": "套用預設範例",
+    "presetsHint": "套用後會取代目前清單（僅存於本機），完成後可立即按「復原」。",
+    "applyPreset": "套用",
+    "presetApplied": "已套用範例清單。",
+    // Cycling
+    "cycleTitle": "刷酸輪休週期（Skin Cycling）",
+    "cycleDesc": "交替安排酸類代謝、A 醇與修護保濕夜，避免強效成分同晚疊擦傷害屏障。",
+    "cycleStartLabel": "循環起始日期",
+    "cycleTodayIs": "今天是循環第 {n} 晚",
+    "cycleResetToday": "設為今天開始",
+    "cycleScheduleTitle": "未來 14 天排程",
+    "cycleTapHint": "點選任一天可預覽建議步驟，或臨時覆寫該晚主題。",
+    "cycleOverrideLabel": "調整選定日期主題",
+    "cycleFollowPattern": "跟隨循環",
+    "cycleIncluded": "今晚建議使用",
+    "cycleSkipped": "今晚建議暫停",
+    "cycleNoneIncluded": "尚無晚間步驟，請先到「步驟」新增產品。",
+    "cycleSafety": "此為一般護膚規劃參考；若出現持續刺痛、泛紅或大面積脫皮，請主動多休幾晚修護或諮詢皮膚科醫師。",
+    "todayBadge": "今日",
+    // Library
+    "pairTitle": "兩種成分快速互查",
+    "pairPickA": "成分 A",
+    "pairPickB": "成分 B",
+    "pairSame": "請選擇兩種不同成分，即可查看是否適合同一時段疊擦。",
+    "pairAvoid": "建議避開同擦",
+    "pairCaution": "謹慎／建議間隔",
+    "pairSynergy": "加乘好搭檔",
+    "pairSafe": "可安全同擦",
+    "searchPlaceholder": "搜尋成分名稱…",
+    "groupAll": "全部",
+    "groupExfoliant": "酸類",
+    "groupBrighten": "亮白",
+    "groupAcne": "抗痘",
+    "groupRepair": "修護保濕",
+    "groupActive": "A 醇",
+    "groupProtection": "防曬",
+    "bestAm": "建議：早間",
+    "bestPm": "建議：晚間",
+    "bestBoth": "早晚皆可",
+    "conflictsWith": "避開疊擦：",
+    "pairsWith": "推薦搭檔：",
+    "addToRoutine": "加入我的清單",
+    // Help / Backup / Medical
+    "backupTitle": "本機備份與還原",
+    "backupDesc": "你的清單僅儲存在此瀏覽器中，可隨時匯出 JSON 備份或換機還原。",
+    "exportJson": "匯出 JSON",
+    "importJson": "匯入 JSON",
+    "exportDone": "已下載 JSON 備份檔。",
+    "importSuccess": "備份已還原（共 {n} 個步驟）。",
+    "importInvalid": "備份檔格式不正確，已保留你原本的清單。",
+    "importConfirm": "確定要以這份備份（{next} 個步驟）取代目前的 {cur} 個步驟嗎？",
+    "restoreDefault": "恢復預設示範",
+    "restoreConfirm": "確定要恢復為預設示範清單嗎？完成後可按「復原」，或先匯出 JSON 備份。",
+    "guideTitle": "使用與安全提醒",
+    "guideOrder": "**質地由薄至厚：** 潔面 → 化妝水 → 去角質／酸類 → 精華 → 眼周／局部 → 乳液／乳霜 → 護膚油 → **防曬（僅早間最後一步）**。",
+    "guideConflicts": "**區分強效活性：** 系統會偵測**不同瓶產品**在同時段的疊擦衝突；若為單瓶複合配方請自行留意耐受。遇衝突可採 **早晚分開** 或 **刷酸輪休** 錯開。",
+    "guideDisclaimer": "**非醫療建議：** 本工具僅提供一般保養順序與成分參考，**不構成醫療診斷**；若使用處方藥物（如外用 A 酸、口服異維 A 酸、處方抗生素），請務必遵照醫師指示。",
+    "guidePrivacy": "**零上傳、全離線：** 免登入、無廣告、不追蹤你的產品清單或備註，所有資料只留在你的裝置上。",
+    "installTitle": "加入主畫面（PWA）",
+    "storageError": "瀏覽器儲存空間不可用或已滿，關閉後可能無法保留變更。",
+    "fatalError": "顯示時發生預期外錯誤。",
+    "reloadApp": "重新載入",
+    "stepCount": "{n} 步驟",
+    "stepCountOne": "1 步驟",
+    "backupNotice": "匯出的 JSON 僅含保養步驟與輪休週期設定。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+// Beta UI runs full bilingual (en / zh-TW); other browser locales safely fall back to English for app copy.
+function resolveAppLanguage(choiceCode) {
+  const raw = choiceCode || detectLanguage(navigator.languages, navigator.language);
+  return raw === 'zh-TW' ? 'zh-TW' : 'en';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage, resolveAppLanguage };
+}
+</script>
+<script>
+'use strict';
+
+// Pure ingredient science rules, layering ranks, skin cycling templates, and starter presets.
+// Zero network dependencies. Safe for both browser runtime and Node unit tests.
+
+const CATEGORIES = [
+  { id: 'cleanser',    rank: 1, en: 'Cleanser',         'zh-TW': '清潔／卸妝' },
+  { id: 'toner',       rank: 2, en: 'Toner / Mist',     'zh-TW': '化妝水／機能水' },
+  { id: 'exfoliant',   rank: 3, en: 'Acid / Exfoliant', 'zh-TW': '去角質／酸類' },
+  { id: 'serum',       rank: 4, en: 'Serum / Essence',  'zh-TW': '精華／安瓶' },
+  { id: 'spot',        rank: 5, en: 'Eye / Spot',       'zh-TW': '眼周／局部護理' },
+  { id: 'moisturizer', rank: 6, en: 'Moisturizer',      'zh-TW': '乳液／凝露／乳霜' },
+  { id: 'oil',         rank: 7, en: 'Facial Oil',       'zh-TW': '護膚油／封層' },
+  { id: 'sunscreen',   rank: 8, en: 'Sunscreen (SPF)',  'zh-TW': '防曬（僅早間）' }
+];
+
+const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+const INGREDIENTS = [
+  {
+    id: 'retinoid', group: 'active', bestTime: 'pm', defaultCat: 'serum', cycleTag: 'retinoid',
+    en: 'Retinoids (Retinol / Retinal)', shortEn: 'Retinoid',
+    'zh-TW': 'A 醇／維他命 A 衍生物', 'shortZh': 'A 醇',
+    noteEn: 'Boosts cell turnover and collagen support. Start 1–2 nights/week, apply on dry skin, and wear daily SPF.',
+    noteZh: '促進角質更新與膠原蛋白支持。新手建議每週 1～2 晚起步，乾臉薄擦並務必加強日間防曬。'
+  },
+  {
+    id: 'aha', group: 'exfoliant', bestTime: 'pm', defaultCat: 'exfoliant', cycleTag: 'exfoliate',
+    en: 'AHA (Glycolic / Lactic / Mandelic)', shortEn: 'AHA',
+    'zh-TW': '果酸（甘醇酸／乳酸／杏仁酸）', 'shortZh': '果酸 AHA',
+    noteEn: 'Water-soluble surface exfoliant for texture and dullness. Increases sun sensitivity.',
+    noteZh: '水溶性表層代謝酸類，改善粗糙與暗沉；使用期間肌膚對紫外線更敏感，日間需嚴格防曬。'
+  },
+  {
+    id: 'bha', group: 'exfoliant', bestTime: 'pm', defaultCat: 'exfoliant', cycleTag: 'exfoliate',
+    en: 'BHA (Salicylic Acid)', shortEn: 'BHA',
+    'zh-TW': '水楊酸（BHA）', 'shortZh': '水楊酸 BHA',
+    noteEn: 'Oil-soluble exfoliant that clears pores and blackheads. Avoid layering with retinoids on the same night.',
+    noteZh: '脂溶性代謝成分，深入毛孔調理粉刺與出油；建議勿與 A 醇同一晚疊擦。'
+  },
+  {
+    id: 'pha', group: 'exfoliant', bestTime: 'both', defaultCat: 'toner', cycleTag: 'exfoliate',
+    en: 'PHA (Gluconolactone)', shortEn: 'PHA',
+    'zh-TW': '葡萄糖酸／多重酸（PHA）', 'shortZh': '溫和酸 PHA',
+    noteEn: 'Larger-molecule gentle exfoliant with humectant properties; gentler than AHA for sensitive skin.',
+    noteZh: '大分子溫和酸類並具保濕力，刺激性低於果酸，適合敏弱肌漸進代謝。'
+  },
+  {
+    id: 'azelaic', group: 'acne', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Azelaic Acid', shortEn: 'Azelaic Acid',
+    'zh-TW': '杜鵑花酸（壬二酸）', 'shortZh': '杜鵑花酸',
+    noteEn: 'Targets redness, post-blemish marks, and uneven tone. Generally gentler than strong AHAs.',
+    noteZh: '舒緩泛紅、淡化痘印並勻亮膚色；多數膚質可早或晚使用，耐受建立前仍建議分開強酸。'
+  },
+  {
+    id: 'vitc_laa', group: 'brighten', bestTime: 'am', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Pure Vitamin C (L-Ascorbic Acid)', shortEn: 'Vit C (L-AA)',
+    'zh-TW': '原型維他命 C（左旋 C）', 'shortZh': '左旋維 C',
+    noteEn: 'Low-pH antioxidant powerhouse for brightness and UV defense synergy. Best in AM before SPF.',
+    noteZh: '低 pH 高效抗氧化劑，早間搭配防曬效果加乘；因偏酸且具活性，建議與 A 醇及強酸錯開。'
+  },
+  {
+    id: 'vitc_deriv', group: 'brighten', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Vitamin C Derivatives (SAP / AA2G)', shortEn: 'Vit C Deriv.',
+    'zh-TW': '維他命 C 衍生物（溫和型）', 'shortZh': '維 C 衍生物',
+    noteEn: 'Neutral-pH, gentler brightening alternatives to pure L-AA. Easy to layer for sensitive skin.',
+    noteZh: '接近中性 pH 的溫和亮白型維 C，穩定度高、刺激度低，適合敏感肌日常疊擦。'
+  },
+  {
+    id: 'bpo', group: 'acne', bestTime: 'am', defaultCat: 'spot', cycleTag: 'any',
+    en: 'Benzoyl Peroxide (BPO)', shortEn: 'BPO',
+    'zh-TW': '過氧化苯甲醯（抗痘點擦）', 'shortZh': 'BPO 抗痘',
+    noteEn: 'Strong oxidizing spot treatment for acne. May bleach towels and oxidize retinoids or pure Vitamin C.',
+    noteZh: '強氧化型抗痘殺菌成分，易漂白枕套毛巾；會氧化部分 A 醇與左旋維 C，請分時段使用。'
+  },
+  {
+    id: 'niacinamide', group: 'repair', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Niacinamide (Vitamin B3)', shortEn: 'Niacinamide',
+    'zh-TW': '菸鹼醯胺（維他命 B3）', 'shortZh': '菸鹼醯胺 B3',
+    noteEn: 'Versatile barrier-support, oil-balancing, and soothing ingredient. Pairs well with retinoids.',
+    noteZh: '控油、提亮與修護屏障的多面手，與 A 醇及杜鵑花酸皆為極佳搭檔。'
+  },
+  {
+    id: 'peptides', group: 'repair', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Peptides (Matrixyl / Argireline)', shortEn: 'Peptides',
+    'zh-TW': '胜肽（一般修護抗老型）', 'shortZh': '一般胜肽',
+    noteEn: 'Firming and soothing signaling peptides. Very low-pH acids may reduce stability over time.',
+    noteZh: '幫助緊緻與舒緩的信號型胜肽；搭配極低 pH 強酸時建議稍作間隔或分早晚。'
+  },
+  {
+    id: 'copper_peptide', group: 'repair', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Copper Peptides (GHK-Cu)', shortEn: 'Copper Pep.',
+    'zh-TW': '藍銅胜肽（GHK-Cu）', 'shortZh': '藍銅胜肽',
+    noteEn: 'Supports barrier recovery. Sensitive to strong direct acids and low-pH L-Ascorbic Acid.',
+    noteZh: '修護舒緩表現優異，但銅離子易受低 pH 強酸與高濃度左旋維 C 干擾，建議錯開使用。'
+  },
+  {
+    id: 'arbutin_txa', group: 'brighten', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Alpha-Arbutin / Tranexamic Acid', shortEn: 'Arbutin / TXA',
+    'zh-TW': '熊果苷／傳明酸', 'shortZh': '熊果苷／傳明酸',
+    noteEn: 'Gentle tone-evening brighteners that layer smoothly with most routines and SPF.',
+    noteZh: '溫和均勻膚色與改善暗沉成分，相容度極高，早晚皆可安心疊擦。'
+  },
+  {
+    id: 'ceramide', group: 'repair', bestTime: 'both', defaultCat: 'moisturizer', cycleTag: 'any',
+    en: 'Ceramides', shortEn: 'Ceramides',
+    'zh-TW': '神經醯胺', 'shortZh': '神經醯胺',
+    noteEn: 'Core skin-identical barrier lipids. Ideal buffer before or after retinoids and acids.',
+    noteZh: '強化角質層屏障的核心脂質，是刷酸與擦 A 醇期間必備的溫和緩衝修護。'
+  },
+  {
+    id: 'b5_cica', group: 'repair', bestTime: 'both', defaultCat: 'serum', cycleTag: 'any',
+    en: 'Panthenol (B5) / Centella (Cica)', shortEn: 'B5 / Cica',
+    'zh-TW': '維他命 B5／積雪草', 'shortZh': 'B5／積雪草',
+    noteEn: 'Calms redness and supports hydration recovery on rest nights and sensitive days.',
+    noteZh: '舒緩泛紅、安撫乾燥敏感肌，是修復夜與敏感期最安心的打底選擇。'
+  },
+  {
+    id: 'ha', group: 'repair', bestTime: 'both', defaultCat: 'toner', cycleTag: 'any',
+    en: 'Hyaluronic Acid / Glycerin', shortEn: 'HA / Glycerin',
+    'zh-TW': '玻尿酸／甘油保濕', 'shortZh': '玻尿酸',
+    noteEn: 'Humectants that draw hydration into skin. Apply on slightly damp skin and seal with moisturizer.',
+    noteZh: '基礎抓水保濕成分，微濕肌塗抹後再以乳液或乳霜鎖水，效果更穩定。'
+  },
+  {
+    id: 'spf', group: 'protection', bestTime: 'am', defaultCat: 'sunscreen', cycleTag: 'any',
+    en: 'Broad-Spectrum Sunscreen (SPF)', shortEn: 'SPF',
+    'zh-TW': '廣譜防曬（SPF / PA）', 'shortZh': '防曬 SPF',
+    noteEn: 'Essential final AM step, especially when using retinoids, AHA, or BHA.',
+    noteZh: '早間最後一步關鍵防護；使用 A 醇或酸類期間不可或缺。'
+  }
+];
+
+const INGREDIENT_MAP = Object.fromEntries(INGREDIENTS.map(i => [i.id, i]));
+
+const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+// Rules map: level = 'avoid' | 'caution' | 'synergy'
+const INTERACTIONS = {
+  [pairKey('retinoid', 'aha')]: {
+    level: 'avoid',
+    tip: 'cycle',
+    en: 'Over-exfoliation and barrier irritation risk. Use on alternate nights (Skin Cycling).',
+    'zh-TW': '雙重強力代謝易導致泛紅脫皮與屏障受損，建議改用「刷酸輪休」隔晚交替使用。'
+  },
+  [pairKey('retinoid', 'bha')]: {
+    level: 'avoid',
+    tip: 'cycle',
+    en: 'High risk of dryness, peeling, and stinging. Separate onto alternate nights.',
+    'zh-TW': '同時使用容易引發乾燥、脫皮與刺痛，建議錯開至不同夜晚（隔晚輪休）。'
+  },
+  [pairKey('retinoid', 'bpo')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Benzoyl peroxide can oxidize certain retinoids and compound dryness. Keep BPO in AM and retinoid in PM.',
+    'zh-TW': '過氧化苯甲醯可能氧化部分 A 醇並放大刺激乾燥，建議 BPO 改早間局部點擦、A 醇留晚間。'
+  },
+  [pairKey('retinoid', 'vitc_laa')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Low-pH L-Ascorbic Acid stacked with retinoids raises irritation risk. Classic split: Vit C in AM, Retinoid in PM.',
+    'zh-TW': '低 pH 左旋維 C 與 A 醇疊擦刺激度較高，最經典做法為「早 C 晚 A」分開早晚。'
+  },
+  [pairKey('aha', 'bha')]: {
+    level: 'avoid',
+    tip: 'cycle',
+    en: 'Stacking two separate acid products increases over-exfoliation risk. Alternate nights unless formulated together.',
+    'zh-TW': '疊擦兩瓶獨立酸類容易過度去角質，非複合配方建議分開不同夜晚使用。'
+  },
+  [pairKey('aha', 'vitc_laa')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Double low-pH exposure increases stinging and redness. Keep Vit C for AM and AHA for PM.',
+    'zh-TW': '兩者皆屬低 pH 活性成分，同擦易刺激敏感，建議維 C 放早間、果酸放晚間。'
+  },
+  [pairKey('bha', 'vitc_laa')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Stacking low-pH exfoliating acids with pure Vitamin C can irritate and dry the barrier. Split AM / PM.',
+    'zh-TW': '低 pH 水楊酸與左旋維 C 疊擦易乾燥刺激，建議早 C 晚酸分時段使用。'
+  },
+  [pairKey('bpo', 'vitc_laa')]: {
+    level: 'avoid',
+    tip: 'cycle',
+    en: 'Strong oxidizer BPO can degrade pure Vitamin C before it absorbs. Use on separate times or days.',
+    'zh-TW': '過氧化苯甲醯具強氧化性，可能降低左旋維 C 活性，請避開同一時段疊擦。'
+  },
+  [pairKey('copper_peptide', 'vitc_laa')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Low pH can destabilize copper peptides and oxidize Vitamin C. Split into AM and PM routines.',
+    'zh-TW': '低 pH 左旋維 C 與銅離子易互相干擾穩定度，建議早晚分開發揮各自最佳效果。'
+  },
+  [pairKey('copper_peptide', 'aha')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Strong direct acids can reduce copper peptide stability. Apply on separate times or nights.',
+    'zh-TW': '強酸性環境易降低藍銅胜肽活性與穩定性，建議早晚或隔晚錯開使用。'
+  },
+  [pairKey('copper_peptide', 'bha')]: {
+    level: 'avoid',
+    tip: 'split',
+    en: 'Low-pH salicylic acid may interfere with copper peptide stability. Separate into different routines.',
+    'zh-TW': '低 pH 水楊酸環境易影響藍銅胜肽表現，建議避開同晚疊擦。'
+  },
+  [pairKey('retinoid', 'pha')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'PHA is milder than AHA, though sensitive skin may still feel tightness. Alternate nights if reactive.',
+    'zh-TW': 'PHA 雖較溫和，敏感肌同晚疊擦 A 醇仍可能緊繃；若容易泛紅建議隔晚錯開。'
+  },
+  [pairKey('retinoid', 'azelaic')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Tolerant skin can pair them, but beginners may experience itching or dryness. Introduce slowly.',
+    'zh-TW': '耐受肌可並用，但初期可能出現微癢或乾燥，建議先單獨建立耐受或分開早晚。'
+  },
+  [pairKey('aha', 'bpo')]: {
+    level: 'caution',
+    tip: 'split',
+    en: 'Combined dryness risk. Consider using BPO as a brief AM spot step and AHA on separate PM nights.',
+    'zh-TW': '乾燥脫皮風險增加，建議 BPO 改早間局部點擦，果酸則留在晚間輪休夜。'
+  },
+  [pairKey('bha', 'bpo')]: {
+    level: 'caution',
+    tip: 'split',
+    en: 'Effective for stubborn acne but can be very drying. Space out and reinforce ceramide moisturizer.',
+    'zh-TW': '抗痘力強但乾燥感明顯，建議分時段局部使用並搭配神經醯胺加強保濕。'
+  },
+  [pairKey('aha', 'azelaic')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Layered exfoliating/acid steps may tingle on sensitive skin. Start slowly or split AM / PM.',
+    'zh-TW': '雙重酸類作用對敏感肌較易有刺癢感，建議分早晚或隔晚循序使用。'
+  },
+  [pairKey('bha', 'azelaic')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Generally manageable for oily skin, but watch for dryness around nose and mouth corners.',
+    'zh-TW': '偏油肌多能耐受，但鼻翼與嘴角容易乾燥，建議觀察膚況或分開早晚。'
+  },
+  [pairKey('aha', 'pha')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Redundant exfoliation. One acid step per routine is usually enough for healthy barrier turnover.',
+    'zh-TW': '屬於重複去角質步驟，單次保養保留一種酸類即可降低屏障負擔。'
+  },
+  [pairKey('bha', 'pha')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Extra exfoliating load. Keep watch for tightness or redness and simplify if needed.',
+    'zh-TW': '疊加去角質可能增加緊繃感，若膚況偏乾建議保留其一即可。'
+  },
+  [pairKey('bpo', 'azelaic')]: {
+    level: 'caution',
+    tip: 'split',
+    en: 'Dryness can stack when applied over the same area. Alternate AM / PM or keep to targeted spots.',
+    'zh-TW': '同處疊擦易乾燥脫屑，建議局部點擦或錯開早晚時段。'
+  },
+  [pairKey('vitc_laa', 'niacinamide')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Modern formulas are generally fine together, though high concentrations at low pH may cause brief flushing in sensitive skin. Wait a few minutes between layers.',
+    'zh-TW': '現代配方多半穩定可疊擦，但極少數敏感肌於高濃度低 pH 下可能短暫潮紅；可間隔數分鐘上臉。'
+  },
+  [pairKey('peptides', 'aha')]: {
+    level: 'caution',
+    tip: 'split',
+    en: 'Very low-pH direct acids may gradually reduce peptide activity. Separate AM / PM if maximizing peptide benefits.',
+    'zh-TW': '極低 pH 酸類可能稍微影響部分胜肽穩定度，想發揮完整效能可分早晚使用。'
+  },
+  [pairKey('peptides', 'bha')]: {
+    level: 'caution',
+    tip: 'split',
+    en: 'Low-pH salicylic acid may weaken peptide stability. Waiting 10–15 minutes or splitting AM / PM helps.',
+    'zh-TW': '低 pH 環境可能降低胜肽活性，建議間隔 10～15 分鐘或改為早晚錯開。'
+  },
+  [pairKey('peptides', 'vitc_laa')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Pure L-AA has a low pH; consider waiting a few minutes or pairing peptides with gentler Vitamin C derivatives.',
+    'zh-TW': '左旋維 C 偏低 pH，若在意胜肽穩定度，可間隔數分鐘或改搭溫和型維 C 衍生物。'
+  },
+  [pairKey('copper_peptide', 'retinoid')]: {
+    level: 'caution',
+    tip: 'wait',
+    en: 'Often better spaced out (morning copper peptide, evening retinoid) to minimize irritation and keep formulas stable.',
+    'zh-TW': '建議早間使用藍銅胜肽、晚間使用 A 醇，降低刺激並維持配方穩定。'
+  },
+  // Synergies
+  [pairKey('vitc_laa', 'spf')]: {
+    level: 'synergy',
+    en: 'Gold-standard morning duo: antioxidant Vitamin C helps boost UV protection alongside broad-spectrum SPF.',
+    'zh-TW': '黃金早間搭檔：左旋維 C 抗氧化與防曬相輔相成，日間防護更完整。'
+  },
+  [pairKey('vitc_deriv', 'spf')]: {
+    level: 'synergy',
+    en: 'Gentle antioxidant brightening paired with daily UV defense.',
+    'zh-TW': '溫和亮白抗氧化搭配日間防曬，幫助穩定明亮膚況。'
+  },
+  [pairKey('retinoid', 'ceramide')]: {
+    level: 'synergy',
+    en: 'Ideal buffer partner: ceramides strengthen the barrier and ease dryness during retinoid acclimation.',
+    'zh-TW': 'A 醇最佳神隊友：神經醯胺補強屏障，有效減緩建立耐受期的乾燥脫皮。'
+  },
+  [pairKey('retinoid', 'niacinamide')]: {
+    level: 'synergy',
+    en: 'Supportive pairing that helps calm redness and improve tolerance to retinoids.',
+    'zh-TW': '經典穩膚搭檔：菸鹼醯胺舒緩修護，能提升肌膚對 A 醇的耐受度。'
+  },
+  [pairKey('retinoid', 'b5_cica')]: {
+    level: 'synergy',
+    en: 'Soothing hydration helps counteract potential retinoid flakiness.',
+    'zh-TW': '溫和舒緩與補水，能降低 A 醇後期的緊繃不適。'
+  },
+  [pairKey('bha', 'niacinamide')]: {
+    level: 'synergy',
+    en: 'Balances oil production and calms pores alongside salicylic acid.',
+    'zh-TW': '調理油脂與舒緩毛孔，非常適合混合與偏油肌。'
+  },
+  [pairKey('azelaic', 'niacinamide')]: {
+    level: 'synergy',
+    en: 'Complementary calm-and-brighten pair for redness and uneven marks.',
+    'zh-TW': '溫和舒緩泛紅並勻亮暗沉痘印的互補組合。'
+  },
+  [pairKey('aha', 'ceramide')]: {
+    level: 'synergy',
+    en: 'Sealing exfoliated skin with ceramides helps maintain barrier resilience.',
+    'zh-TW': '酸類代謝後搭配神經醯胺鎖水，維持屏障健康不緊繃。'
+  },
+  [pairKey('arbutin_txa', 'niacinamide')]: {
+    level: 'synergy',
+    en: 'Multi-pathway brightening duo with low irritation risk.',
+    'zh-TW': '低刺激的多重亮白組合，穩定改善膚色不均。'
+  },
+  [pairKey('arbutin_txa', 'spf')]: {
+    level: 'synergy',
+    en: 'Protects brightening progress by blocking daily UV-triggered pigmentation.',
+    'zh-TW': '防曬可守住淡斑亮白成果，避免紫外線再次刺激色素沉澱。'
+  },
+  [pairKey('b5_cica', 'ha')]: {
+    level: 'synergy',
+    en: 'Core recovery-night hydration and calming pair.',
+    'zh-TW': '修復夜的核心保濕舒緩搭檔，敏弱期也能安心使用。'
+  }
+};
+
+function getPairInteraction(a, b) {
+  if (!a || !b || a === b) return { level: 'same' };
+  const rule = INTERACTIONS[pairKey(a, b)];
+  if (rule) return rule;
+  return {
+    level: 'safe',
+    en: 'Generally compatible in the same routine. Still layer thin-to-thick and watch your skin comfort.',
+    'zh-TW': '一般情況下可安全同擦。仍建議維持由薄至厚上臉，並依自身膚況調整。'
+  };
+}
+
+const CYCLE_TEMPLATES = {
+  classic4: {
+    id: 'classic4',
+    pattern: ['exfoliate', 'retinoid', 'recovery', 'recovery'],
+    en: 'Classic 4-Night Cycle',
+    'zh-TW': '經典 4 晚循環',
+    descEn: 'Exfoliate → Retinoid → Recovery → Recovery. Balanced starting point for most skin types.',
+    descZh: '酸類代謝 → A 醇修護 → 修護保濕 → 修護保濕，最適合多數膚質的黃金平衡。'
+  },
+  gentle5: {
+    id: 'gentle5',
+    pattern: ['exfoliate', 'recovery', 'retinoid', 'recovery', 'recovery'],
+    en: 'Gentle 5-Night Cycle',
+    'zh-TW': '敏感溫和 5 晚循環',
+    descEn: 'Adds an extra recovery buffer between acids and retinoids for sensitive or beginner skin.',
+    descZh: '酸類與 A 醇之間多插一晚緩衝修護，專為敏感肌或剛入門新手設計。'
+  },
+  active3: {
+    id: 'active3',
+    pattern: ['exfoliate', 'retinoid', 'recovery'],
+    en: 'Active 3-Night Cycle',
+    'zh-TW': '進階 3 晚循環',
+    descEn: 'Exfoliate → Retinoid → Recovery. Only for skin already acclimated to both actives.',
+    descZh: '酸類代謝 → A 醇修護 → 修護保濕，適合已建立穩定耐受的進階使用者。'
+  }
+};
+
+const NIGHT_TYPES = {
+  exfoliate: {
+    id: 'exfoliate',
+    en: 'Exfoliation Night',
+    'zh-TW': '酸類代謝夜',
+    shortEn: 'Acid',
+    shortZh: '酸類',
+    tipEn: 'Use AHA / BHA / PHA gently after cleansing, then seal with barrier moisturizer. Skip retinoids tonight.',
+    tipZh: '潔面後薄擦果酸／水楊酸／溫和酸，再加強保濕鎖水；今晚略過 A 醇。'
+  },
+  retinoid: {
+    id: 'retinoid',
+    en: 'Retinoid Night',
+    'zh-TW': 'A 醇修護夜',
+    shortEn: 'Retinoid',
+    shortZh: 'A 醇',
+    tipEn: 'Apply retinoid on dry skin and buffer with ceramides or B5. Skip direct acids tonight.',
+    tipZh: '臉部乾爽後薄擦 A 醇，搭配神經醯胺或 B5 緩衝；今晚略過強酸。'
+  },
+  recovery: {
+    id: 'recovery',
+    en: 'Recovery Night',
+    'zh-TW': '修護保濕夜',
+    shortEn: 'Recovery',
+    shortZh: '修護',
+    tipEn: 'Pause exfoliants and retinoids. Focus on hydration, ceramides, B5, and soothing barrier care.',
+    tipZh: '暫停酸類與 A 醇，專心做好玻尿酸、神經醯胺、B5／積雪草的屏障修護。'
+  },
+  free: {
+    id: 'free',
+    en: 'Custom Night',
+    'zh-TW': '自由搭配夜',
+    shortEn: 'Custom',
+    shortZh: '自由',
+    tipEn: 'Follow your active evening steps while watching live conflict checks.',
+    tipZh: '依目前晚間清單執行，並參考即時成分衝突提示。'
+  }
+};
+
+function makePresets() {
+  return {
+    starter: {
+      id: 'starter',
+      en: 'Classic C + A (with Demo Conflict)',
+      'zh-TW': '經典早 C 晚 A（含衝突示範）',
+      descEn: 'Shows AM Vitamin C + SPF and a PM BHA + Retinoid overlap so you can test one-tap fixing immediately.',
+      descZh: '內建早間左旋維 C＋防曬，以及晚間「水楊酸＋A 醇」疊擦示範，打開就能體驗一鍵排解衝突。',
+      cycleId: 'classic4',
+      steps: [
+        { id: 's1', name: 'Gentle Gel Cleanser', nameZh: '溫和胺基酸潔面', time: 'both', category: 'cleanser', ingredients: [], enabled: true, note: '' },
+        { id: 's2', name: 'Vitamin C 15% Serum', nameZh: '左旋維他命 C 精華', time: 'am', category: 'serum', ingredients: ['vitc_laa'], enabled: true, note: '' },
+        { id: 's3', name: 'Hyaluronic Acid Gel', nameZh: '玻尿酸保濕精華', time: 'am', category: 'serum', ingredients: ['ha', 'b5_cica'], enabled: true, note: '' },
+        { id: 's4', name: 'Broad-Spectrum SPF 50+', nameZh: '清爽廣譜防曬 SPF 50+', time: 'am', category: 'sunscreen', ingredients: ['spf'], enabled: true, note: '' },
+        { id: 's5', name: 'Salicylic Acid 2% BHA', nameZh: '水楊酸 2% 精華液', time: 'pm', category: 'exfoliant', ingredients: ['bha'], enabled: true, note: '' },
+        { id: 's6', name: 'Retinol 0.3% Serum', nameZh: 'A 醇 0.3% 修護精華', time: 'pm', category: 'serum', ingredients: ['retinoid'], enabled: true, note: '' },
+        { id: 's7', name: 'Ceramide Barrier Cream', nameZh: '神經醯胺修護乳霜', time: 'pm', category: 'moisturizer', ingredients: ['ceramide', 'niacinamide'], enabled: true, note: '' }
+      ]
+    },
+    acne: {
+      id: 'acne',
+      en: 'Blemish & Pore Care',
+      'zh-TW': '粉刺痘痘調理',
+      descEn: 'Balanced AM niacinamide + BPO spot care + SPF, paired with alternating PM BHA and repair.',
+      descZh: '早間菸鹼醯胺＋局部 BPO 抗痘＋防曬，晚間以水楊酸與屏障修護交替。',
+      cycleId: 'gentle5',
+      steps: [
+        { id: 'a1', name: 'Low-pH Foaming Cleanser', nameZh: '溫和弱酸潔面', time: 'both', category: 'cleanser', ingredients: [], enabled: true, note: '' },
+        { id: 'a2', name: 'Niacinamide 5% Serum', nameZh: '菸鹼醯胺 B3 控油精華', time: 'am', category: 'serum', ingredients: ['niacinamide'], enabled: true, note: '' },
+        { id: 'a3', name: 'Benzoyl Peroxide 2.5% Spot', nameZh: 'BPO 2.5% 局部抗痘', time: 'am', category: 'spot', ingredients: ['bpo'], enabled: true, note: '' },
+        { id: 'a4', name: 'Oil-Free Sunscreen SPF 50', nameZh: '清爽不致粉刺防曬 SPF 50', time: 'am', category: 'sunscreen', ingredients: ['spf'], enabled: true, note: '' },
+        { id: 'a5', name: 'Salicylic Acid 2% Liquid', nameZh: '水楊酸 2% 調理液', time: 'pm', category: 'exfoliant', ingredients: ['bha'], enabled: true, note: '' },
+        { id: 'a6', name: 'Cica + B5 Soothing Gel', nameZh: '積雪草 B5 舒緩凝露', time: 'pm', category: 'moisturizer', ingredients: ['b5_cica', 'ceramide'], enabled: true, note: '' }
+      ]
+    },
+    gentle: {
+      id: 'gentle',
+      en: 'Minimal Barrier Repair',
+      'zh-TW': '敏感肌精簡修護',
+      descEn: 'Ultra-gentle fragrance-free core with zero harsh acids — ideal when your barrier feels irritated.',
+      descZh: '零酸類極簡修護配方，適合換季泛紅、術後或剛經歷過度清潔時使用。',
+      cycleId: 'gentle5',
+      steps: [
+        { id: 'g1', name: 'Milky Gentle Cleanser', nameZh: '溫和舒緩潔面乳', time: 'both', category: 'cleanser', ingredients: [], enabled: true, note: '' },
+        { id: 'g2', name: 'Hydrating Toner', nameZh: '無香精保濕化妝水', time: 'both', category: 'toner', ingredients: ['ha'], enabled: true, note: '' },
+        { id: 'g3', name: 'Panthenol B5 + Cica Serum', nameZh: 'B5 積雪草修護精華', time: 'both', category: 'serum', ingredients: ['b5_cica'], enabled: true, note: '' },
+        { id: 'g4', name: 'Ceramide Rich Cream', nameZh: '神經醯胺滋潤霜', time: 'both', category: 'moisturizer', ingredients: ['ceramide'], enabled: true, note: '' },
+        { id: 'g5', name: 'Mineral Sunscreen SPF 50', nameZh: '物理溫和防曬 SPF 50', time: 'am', category: 'sunscreen', ingredients: ['spf'], enabled: true, note: '' }
+      ]
+    },
+    blank: {
+      id: 'blank',
+      en: 'Start Blank',
+      'zh-TW': '從空白開始',
+      descEn: 'Clear all steps and build your personal AM / PM routine from scratch.',
+      descZh: '清空所有步驟，從零建立你的專屬早晚保養流程。',
+      cycleId: 'classic4',
+      steps: []
+    }
+  };
+}
+
+function stepMatchesNight(step, nightType) {
+  if (!step || !step.enabled) return false;
+  if (nightType === 'free') return true;
+  const ings = step.ingredients || [];
+  const hasRetinoid = ings.includes('retinoid');
+  const hasExfoliant = ings.includes('aha') || ings.includes('bha') || ings.includes('pha');
+  if (nightType === 'exfoliate') return !hasRetinoid;
+  if (nightType === 'retinoid') return !hasExfoliant;
+  if (nightType === 'recovery') return !hasRetinoid && !hasExfoliant;
+  return true;
+}
+
+// Analyze active steps in a given slot ('am' | 'pm').
+function analyzeRoutine(steps, slot) {
+  const active = steps.filter(s => s && s.enabled && (s.time === slot || s.time === 'both'));
+  const avoid = [];
+  const caution = [];
+  const synergy = [];
+  const tips = [];
+  const flaggedIds = new Set();
+
+  // Cross-step pairwise interactions (different bottles only)
+  const seenPairs = new Set();
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
+      const sA = active[i];
+      const sB = active[j];
+      for (const ingA of (sA.ingredients || [])) {
+        for (const ingB of (sB.ingredients || [])) {
+          if (ingA === ingB) continue;
+          const rule = INTERACTIONS[pairKey(ingA, ingB)];
+          if (!rule) continue;
+          const dedup = `${sA.id}:${sB.id}:${pairKey(ingA, ingB)}`;
+          if (seenPairs.has(dedup)) continue;
+          seenPairs.add(dedup);
+          const item = {
+            level: rule.level,
+            tip: rule.tip || '',
+            stepA: sA,
+            stepB: sB,
+            ingA,
+            ingB,
+            en: rule.en,
+            'zh-TW': rule['zh-TW']
+          };
+          if (rule.level === 'avoid') {
+            avoid.push(item);
+            flaggedIds.add(sA.id);
+            flaggedIds.add(sB.id);
+          } else if (rule.level === 'caution') {
+            caution.push(item);
+          } else if (rule.level === 'synergy') {
+            synergy.push(item);
+          }
+        }
+      }
+    }
+  }
+
+  // Context warnings (sunscreen, AM retinoid, PM sunscreen)
+  const allIngs = new Set(active.flatMap(s => s.ingredients || []));
+  const hasSPF = allIngs.has('spf') || active.some(s => s.category === 'sunscreen');
+  const hasPhotosensitive = allIngs.has('retinoid') || allIngs.has('aha') || allIngs.has('bha');
+  if (slot === 'am') {
+    for (const s of active) {
+      if ((s.ingredients || []).includes('retinoid')) {
+        tips.push({
+          kind: 'amRetinoid',
+          severity: 'caution',
+          stepId: s.id,
+          en: `"${s.name}" contains retinoid in AM. Retinoids degrade in light and raise UV sensitivity — move to PM.`,
+          'zh-TW': `「${s.name}」含 A 醇，放在早間易受光照影響穩定度並增加光敏感，建議移至晚間。`
+        });
+      }
+    }
+    if (hasPhotosensitive && !hasSPF) {
+      tips.push({
+        kind: 'missingSpf',
+        severity: 'avoid',
+        en: 'You have acids or retinoids in your morning routine without SPF. Add broad-spectrum sunscreen last.',
+        'zh-TW': '早間清單含酸類或 A 醇卻未排入防曬 SPF，容易增加光老化與反黑風險，請於最後一步補上防曬。'
+      });
+    } else if (steps.some(s => s && s.enabled && (s.time === 'pm' || s.time === 'both') &&
+        (s.ingredients || []).some(id => id === 'retinoid' || id === 'aha' || id === 'bha')) && !hasSPF) {
+      tips.push({
+        kind: 'pmActiveNoSpf',
+        severity: 'caution',
+        en: 'Your PM routine uses retinoids or acids, so daytime SPF is strongly recommended in AM.',
+        'zh-TW': '晚間有使用 A 醇或酸類，強烈建議在早間最後一步加上廣譜防曬 SPF。'
+      });
+    }
+  } else if (slot === 'pm') {
+    for (const s of active) {
+      if (s.category === 'sunscreen' || (s.ingredients || []).includes('spf')) {
+        tips.push({
+          kind: 'pmSpf',
+          severity: 'caution',
+          stepId: s.id,
+          en: `"${s.name}" is sunscreen in PM. Move it to AM unless you are heading outdoors at sunrise.`,
+          'zh-TW': `「${s.name}」為防曬步驟，一般晚間不需使用，可移至早間最後一步。`
+        });
+      }
+    }
+  }
+
+  // Layering order check (thin -> thick)
+  let orderIssues = 0;
+  for (let i = 1; i < active.length; i++) {
+    const prevRank = CATEGORY_MAP[active[i - 1].category]?.rank ?? 4;
+    const curRank = CATEGORY_MAP[active[i].category]?.rank ?? 4;
+    if (curRank < prevRank) orderIssues++;
+  }
+
+  return { active, avoid, caution, synergy, tips, orderIssues, flaggedIds };
+}
+
+function sortStepsByLayer(steps) {
+  return [...steps].sort((a, b) => {
+    const rA = CATEGORY_MAP[a.category]?.rank ?? 4;
+    const rB = CATEGORY_MAP[b.category]?.rank ?? 4;
+    return rA - rB;
+  });
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    CATEGORIES, CATEGORY_MAP, INGREDIENTS, INGREDIENT_MAP,
+    INTERACTIONS, CYCLE_TEMPLATES, NIGHT_TYPES,
+    getPairInteraction, makePresets, stepMatchesNight,
+    analyzeRoutine, sortStepsByLayer
+  };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const APP_ID = 'skincare-routine';
+  const LANG_KEY = APP_ID + '.language';
+  const DATA_KEY = APP_ID + '.state.v1';
+  const SCHEMA_VERSION = 1;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const el = id => document.getElementById(id);
+
+  // Safe browser storage wrappers compatible with history.mjs isolation regex.
+  function storeGet(key) {
+    try { return localStorage.getItem('archive:skincare-routine:v001:' + key); } catch { return null; }
+  }
+  function storeSet(key, value) {
+    try { localStorage.setItem('archive:skincare-routine:v001:' + key, value); return true; } catch { return false; }
+  }
+  function storeRemove(key) {
+    try { localStorage.removeItem('archive:skincare-routine:v001:' + key); return true; } catch { return false; }
+  }
+
+  // Date helpers (local timezone YYYY-MM-DD)
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function parseIso(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function addDaysIso(iso, offset) {
+    const dt = parseIso(iso) || new Date();
+    dt.setDate(dt.getDate() + offset);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function dayDiff(fromIso, toIso) {
+    const a = parseIso(fromIso);
+    const b = parseIso(toIso);
+    if (!a || !b) return 0;
+    const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.floor((utcB - utcA) / 86400000);
+  }
+
+  // DOM & SVG tiny helpers
+  function mk(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'hidden') node.hidden = Boolean(v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function mkIcon(pathList) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'ic');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of pathList) {
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
+  const ICONS = {
+    check: ['M5 12.5l4.2 4.2L19 7'],
+    up: ['M6 15l6-6 6 6'],
+    down: ['M6 9l6 6 6-6'],
+    edit: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
+    shield: ['M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z'],
+    alert: ['M12 9v4', 'M12 17h.01', 'M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z'],
+    ok: ['M22 11.1V12a10 10 0 1 1-5.9-9.1', 'M22 4L12 14.1l-3-3'],
+    plus: ['M12 5v14', 'M5 12h14'],
+    trash: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6']
+  };
+
+  // Language state
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  if (!choice) choice = matchLanguage(storeGet(LANG_KEY));
+
+  function langCode() {
+    return resolveAppLanguage(choice);
+  }
+  function T(key, vars) {
+    const code = langCode();
+    let str = messages[code]?.[key] ?? messages.en[key] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
+    }
+    return str;
+  }
+  function stepDisplayName(step) {
+    if (!step) return '';
+    return (langCode() === 'zh-TW' && step.nameZh) ? step.nameZh : step.name;
+  }
+  function ingShort(id) {
+    const ing = INGREDIENT_MAP[id];
+    if (!ing) return id;
+    return langCode() === 'zh-TW' ? ing.shortZh : ing.shortEn;
+  }
+  function ingName(id) {
+    const ing = INGREDIENT_MAP[id];
+    if (!ing) return id;
+    return langCode() === 'zh-TW' ? ing['zh-TW'] : ing.en;
+  }
+  function catName(id) {
+    const cat = CATEGORY_MAP[id];
+    if (!cat) return id;
+    return langCode() === 'zh-TW' ? cat['zh-TW'] : cat.en;
+  }
+  function nightLabel(id, short = false) {
+    const nt = NIGHT_TYPES[id] || NIGHT_TYPES.recovery;
+    if (short) return langCode() === 'zh-TW' ? nt.shortZh : nt.shortEn;
+    return langCode() === 'zh-TW' ? nt['zh-TW'] : nt.en;
+  }
+  function renderRichBold(target, text) {
+    target.replaceChildren();
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        target.appendChild(mk('strong', null, part.slice(2, -2)));
+      } else if (part) {
+        target.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  // Toast with optional Undo (R098 + R099)
+  const toastEl = el('toast');
+  const toastMsg = el('toastMsg');
+  const toastUndo = el('toastUndo');
+  let toastTimer = 0;
+  let undoAction = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    undoAction = null;
+    toastEl.classList.remove('show');
+    if (typeof toastEl.hidePopover === 'function') {
+      try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+    }
+  }
+
+  function showToast(message, options = {}) {
+    const { undo = null, durationMs = undo ? 4500 : 1900 } = options;
+    clearTimeout(toastTimer);
+    toastMsg.textContent = String(message ?? '');
+    undoAction = typeof undo === 'function' ? undo : null;
+    toastUndo.hidden = !undoAction;
+    toastUndo.textContent = T('undo');
+    if (typeof toastEl.showPopover === 'function') {
+      try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+      try { toastEl.showPopover(); } catch {}
+    }
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  toastUndo.onclick = () => {
+    const fn = undoAction;
+    hideToast();
+    if (fn) {
+      fn();
+      showToast(T('restored'));
+    }
+  };
+
+  // App state
+  function makeId() {
+    return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function defaultState() {
+    const starter = makePresets().starter;
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      steps: starter.steps,
+      slot: 'pm',
+      activeTab: 'routine',
+      checksDate: todayIso(),
+      checkedIds: {},
+      cycleId: starter.cycleId,
+      cycleStartDate: todayIso(),
+      cycleOverrides: {}
+    };
+  }
+
+  function normalizeStep(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 80) : '';
+    if (!name) return null;
+    const time = ['am', 'pm', 'both'].includes(raw.time) ? raw.time : 'pm';
+    const category = Object.hasOwn(CATEGORY_MAP, raw.category) ? raw.category : 'serum';
+    const ingredients = Array.isArray(raw.ingredients)
+      ? [...new Set(raw.ingredients.filter(id => Object.hasOwn(INGREDIENT_MAP, id)))]
+      : [];
+    return {
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim().slice(0, 40) : makeId(),
+      name,
+      nameZh: typeof raw.nameZh === 'string' && raw.nameZh.trim() ? raw.nameZh.trim().slice(0, 80) : '',
+      time,
+      category,
+      ingredients,
+      enabled: raw.enabled !== false,
+      note: typeof raw.note === 'string' ? raw.note.trim().slice(0, 140) : ''
+    };
+  }
+
+  function sanitizeState(parsed) {
+    const base = defaultState();
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.steps)) return base;
+    const steps = parsed.steps.map(normalizeStep).filter(Boolean);
+    const today = todayIso();
+    const checksValid = parsed.checksDate === today && parsed.checkedIds && typeof parsed.checkedIds === 'object';
+    const overrides = {};
+    if (parsed.cycleOverrides && typeof parsed.cycleOverrides === 'object') {
+      for (const [k, v] of Object.entries(parsed.cycleOverrides)) {
+        if (parseIso(k) && Object.hasOwn(NIGHT_TYPES, v)) overrides[k] = v;
+      }
+    }
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      steps,
+      slot: parsed.slot === 'am' ? 'am' : 'pm',
+      activeTab: ['routine', 'cycle', 'library'].includes(parsed.activeTab) ? parsed.activeTab : 'routine',
+      checksDate: today,
+      checkedIds: checksValid ? Object.fromEntries(Object.entries(parsed.checkedIds).filter(([, v]) => Boolean(v))) : {},
+      cycleId: Object.hasOwn(CYCLE_TEMPLATES, parsed.cycleId) ? parsed.cycleId : 'classic4',
+      cycleStartDate: parseIso(parsed.cycleStartDate) ? parsed.cycleStartDate : today,
+      cycleOverrides: overrides
+    };
+  }
+
+  function loadState() {
+    const raw = storeGet(DATA_KEY);
+    if (!raw) return defaultState();
+    try {
+      return sanitizeState(JSON.parse(raw));
+    } catch {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+  let selectedCycleDate = todayIso();
+  let libGroup = 'all';
+  let editingStepId = null;
+  let storageWarned = false;
+
+  function saveState() {
+    state.schemaVersion = SCHEMA_VERSION;
+    const ok = storeSet(DATA_KEY, JSON.stringify(state));
+    if (!ok && !storageWarned) {
+      storageWarned = true;
+      showToast(T('storageError'), { durationMs: 3600 });
+    }
+  }
+
+  function cloneSteps() {
+    return state.steps.map(s => ({ ...s, ingredients: [...s.ingredients] }));
+  }
+
+  function snapshotState() {
+    return JSON.stringify(state);
+  }
+
+  function restoreSnapshot(snap) {
+    try {
+      state = sanitizeState(JSON.parse(snap));
+      saveState();
+      renderAll();
+    } catch {}
+  }
+
+  // Night calculation
+  function getNightInfo(isoDate) {
+    const tpl = CYCLE_TEMPLATES[state.cycleId] || CYCLE_TEMPLATES.classic4;
+    const len = tpl.pattern.length;
+    const diff = dayDiff(state.cycleStartDate, isoDate);
+    const idx = ((diff % len) + len) % len;
+    const patternNight = tpl.pattern[idx];
+    const override = state.cycleOverrides[isoDate];
+    return {
+      iso: isoDate,
+      nightNumber: idx + 1,
+      patternLength: len,
+      patternNight,
+      override: override || '',
+      effectiveNight: override || patternNight
+    };
+  }
+
+  // Language dropdown (only clean complete Beta locales: Auto / English / 繁體中文)
+  const languageSelect = el('language');
+  languageSelect.add(new Option('', 'auto'));
+  for (const code of APP_LANGS) {
+    languageSelect.add(new Option(messages[code].name, code));
+  }
+
+  function applyTranslations() {
+    const code = langCode();
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle;
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice && APP_LANGS.includes(choice) ? choice : 'auto';
+    el('versionCode').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('stepCloseBtn').setAttribute('aria-label', t.close);
+    el('presetCloseBtn').setAttribute('aria-label', t.close);
+    el('libSearch').placeholder = t.searchPlaceholder;
+    el('stepName').placeholder = t.fieldNamePlaceholder;
+    el('stepNote').placeholder = t.fieldNotePlaceholder;
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+      else if (messages.en[key] !== undefined) node.textContent = messages.en[key];
+    }
+    for (const node of document.querySelectorAll('[data-rich]')) {
+      renderRichBold(node, T(node.dataset.rich));
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const params = new URLSearchParams({
+        app: APP_ID,
+        v: typeof RELEASE === 'string' ? RELEASE : 'v001',
+        lang: code
+      });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    // Keep offline download link updated with language-safe version label
+    const activeVer = el('activeVersion');
+    if (activeVer && typeof RELEASE === 'string') activeVer.textContent = RELEASE;
+  }
+
+  languageSelect.onchange = () => {
+    const val = languageSelect.value;
+    choice = val === 'auto' ? null : (APP_LANGS.includes(val) ? val : 'en');
+    if (choice) storeSet(LANG_KEY, choice);
+    else storeRemove(LANG_KEY);
+    if (location.protocol !== 'file:') {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      } catch {}
+    }
+    applyTranslations();
+    populateCategorySelect();
+    populatePairSelects();
+    renderAll();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!choice) {
+      applyTranslations();
+      populateCategorySelect();
+      populatePairSelects();
+      renderAll();
+    }
+  });
+
+  // Tab switching
+  const tabs = {
+    routine: { btn: el('tabRoutine'), panel: el('viewRoutine') },
+    cycle: { btn: el('tabCycle'), panel: el('viewCycle') },
+    library: { btn: el('tabLibrary'), panel: el('viewLibrary') }
+  };
+
+  function switchTab(name, persist = true) {
+    if (!Object.hasOwn(tabs, name)) name = 'routine';
+    state.activeTab = name;
+    for (const [k, { btn, panel }] of Object.entries(tabs)) {
+      const active = k === name;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+      panel.hidden = !active;
+      panel.classList.toggle('active', active);
+    }
+    if (persist) saveState();
+    if (name === 'cycle') renderCycle();
+    else if (name === 'library') renderLibrary();
+    else renderRoutine();
+  }
+
+  for (const [name, { btn }] of Object.entries(tabs)) {
+    btn.onclick = () => switchTab(name);
+  }
+
+  // Slot switching
+  el('slotAm').onclick = () => { state.slot = 'am'; saveState(); renderRoutine(); };
+  el('slotPm').onclick = () => { state.slot = 'pm'; saveState(); renderRoutine(); };
+
+  // Check date rollover safety
+  function ensureTodayChecks() {
+    const today = todayIso();
+    if (state.checksDate !== today) {
+      state.checksDate = today;
+      state.checkedIds = {};
+    }
+  }
+
+  // Render Routine View
+  function renderRoutine() {
+    ensureTodayChecks();
+    const amActive = state.steps.filter(s => s.time === 'am' || s.time === 'both');
+    const pmActive = state.steps.filter(s => s.time === 'pm' || s.time === 'both');
+    el('amCount').textContent = String(amActive.filter(s => s.enabled).length);
+    el('pmCount').textContent = String(pmActive.filter(s => s.enabled).length);
+
+    el('slotAm').classList.toggle('active', state.slot === 'am');
+    el('slotAm').setAttribute('aria-pressed', String(state.slot === 'am'));
+    el('slotPm').classList.toggle('active', state.slot === 'pm');
+    el('slotPm').setAttribute('aria-pressed', String(state.slot === 'pm'));
+
+    // Tonight cycle mini-bar (shown on PM slot)
+    const tonightBar = el('tonightBar');
+    if (state.slot === 'pm') {
+      const info = getNightInfo(todayIso());
+      tonightBar.hidden = false;
+      tonightBar.replaceChildren();
+      const meta = mk('div', { class: 'tonight-meta' });
+      meta.append(
+        mk('span', { class: 'muted' }, T('tonightLabel')),
+        mk('span', { class: info.effectiveNight === 'recovery' ? 'badge badge-safe' : (info.effectiveNight === 'exfoliate' ? 'badge badge-warn' : 'badge badge-pm') },
+          `${nightLabel(info.effectiveNight)} (${info.nightNumber}/${info.patternLength})`)
+      );
+      const jump = mk('button', { type: 'button', class: 'btn-ghost small' }, T('tonightViewCycle'));
+      jump.onclick = () => switchTab('cycle');
+      tonightBar.append(meta, jump);
+    } else {
+      tonightBar.hidden = true;
+    }
+
+    const analysis = analyzeRoutine(state.steps, state.slot);
+    const slotSteps = state.steps.filter(s => s.time === state.slot || s.time === 'both');
+    const todayNight = getNightInfo(todayIso()).effectiveNight;
+
+    // Render Step List
+    const list = el('stepList');
+    list.replaceChildren();
+    el('emptyState').hidden = slotSteps.length > 0;
+    el('sortBtn').disabled = slotSteps.length < 2;
+    const anyChecked = slotSteps.some(s => state.checkedIds[s.id]);
+    el('resetChecksBtn').disabled = !anyChecked;
+
+    slotSteps.forEach((step, idx) => {
+      const isAvoid = step.enabled && analysis.flaggedIds.has(step.id);
+      const isOffPlan = state.slot === 'pm' && step.enabled && !stepMatchesNight(step, todayNight);
+      const isDone = Boolean(state.checkedIds[step.id]);
+      const card = mk('li', {
+        class: [
+          'step-card',
+          isAvoid ? 'has-avoid' : '',
+          !step.enabled ? 'is-paused' : '',
+          isDone ? 'is-done' : ''
+        ].filter(Boolean).join(' ')
+      });
+
+      // Check + Index
+      const checkCol = mk('div', { class: 'check-col' });
+      const checkBtn = mk('button', {
+        type: 'button',
+        class: 'step-check',
+        'aria-pressed': String(isDone),
+        'aria-label': `${T('markDone')}: ${stepDisplayName(step)}`
+      });
+      checkBtn.appendChild(mkIcon(ICONS.check));
+      checkBtn.onclick = () => {
+        if (state.checkedIds[step.id]) delete state.checkedIds[step.id];
+        else state.checkedIds[step.id] = true;
+        saveState();
+        renderRoutine();
+      };
+      checkCol.append(
+        mk('span', { class: 'step-num', dir: 'ltr' }, String(idx + 1).padStart(2, '0')),
+        checkBtn
+      );
+
+      // Body
+      const body = mk('div', { class: 'step-body' });
+      const nameRow = mk('div', { class: 'step-name-row' });
+      nameRow.appendChild(mk('span', { class: 'step-name' }, stepDisplayName(step)));
+      if (!step.enabled) {
+        nameRow.appendChild(mk('span', { class: 'badge badge-cat' }, T('badgeInactive')));
+      } else if (isAvoid) {
+        nameRow.appendChild(mk('span', { class: 'badge badge-avoid' }, T('badgeAvoid')));
+      } else if (isOffPlan) {
+        nameRow.appendChild(mk('span', { class: 'badge badge-warn' }, T('tonightOffPlan')));
+      }
+
+      const metaRow = mk('div', { class: 'step-meta' });
+      metaRow.appendChild(mk('span', { class: 'badge badge-cat' }, catName(step.category)));
+      if (step.time === 'both') {
+        metaRow.appendChild(mk('span', { class: 'badge badge-am' }, T('bothShort')));
+      }
+      for (const ingId of step.ingredients) {
+        metaRow.appendChild(mk('span', { class: 'badge badge-ing' }, ingShort(ingId)));
+      }
+      body.append(nameRow, metaRow);
+      if (step.note) body.appendChild(mk('p', { class: 'step-note' }, step.note));
+
+      // Actions (Reorder + Edit)
+      const actions = mk('div', { class: 'step-actions' });
+      const orderBtns = mk('div', { class: 'order-btns' });
+      const upBtn = mk('button', {
+        type: 'button',
+        class: 'mini-btn',
+        'aria-label': `${T('moveUp')}: ${stepDisplayName(step)}`,
+        disabled: idx === 0
+      });
+      upBtn.appendChild(mkIcon(ICONS.up));
+      upBtn.onclick = () => moveStepInSlot(step.id, -1);
+
+      const downBtn = mk('button', {
+        type: 'button',
+        class: 'mini-btn',
+        'aria-label': `${T('moveDown')}: ${stepDisplayName(step)}`,
+        disabled: idx === slotSteps.length - 1
+      });
+      downBtn.appendChild(mkIcon(ICONS.down));
+      downBtn.onclick = () => moveStepInSlot(step.id, 1);
+      orderBtns.append(upBtn, downBtn);
+
+      const editBtn = mk('button', {
+        type: 'button',
+        class: 'btn-secondary btn-inline',
+        'aria-label': `${T('editStep')}: ${stepDisplayName(step)}`
+      }, T('editStep'));
+      editBtn.onclick = () => openStepDialog(step);
+
+      actions.append(orderBtns, editBtn);
+      card.append(checkCol, body, actions);
+      list.appendChild(card);
+    });
+
+    renderAnalysisPanel(analysis);
+  }
+
+  function moveStepInSlot(stepId, delta) {
+    const slotSteps = state.steps.filter(s => s.time === state.slot || s.time === 'both');
+    const localIdx = slotSteps.findIndex(s => s.id === stepId);
+    const swapIdx = localIdx + delta;
+    if (localIdx < 0 || swapIdx < 0 || swapIdx >= slotSteps.length) return;
+    const idA = slotSteps[localIdx].id;
+    const idB = slotSteps[swapIdx].id;
+    const globalA = state.steps.findIndex(s => s.id === idA);
+    const globalB = state.steps.findIndex(s => s.id === idB);
+    [state.steps[globalA], state.steps[globalB]] = [state.steps[globalB], state.steps[globalA]];
+    saveState();
+    renderRoutine();
+  }
+
+  function renderAnalysisPanel(analysis) {
+    const target = el('analysisPanel');
+    target.replaceChildren();
+
+    const avoidTips = analysis.tips.filter(t => t.severity === 'avoid');
+    const cautionTips = analysis.tips.filter(t => t.severity === 'caution');
+    const totalAvoid = analysis.avoid.length + avoidTips.length;
+    const totalCaution = analysis.caution.length + cautionTips.length;
+
+    // 1. All-clear card
+    if (totalAvoid === 0 && totalCaution === 0 && analysis.orderIssues === 0) {
+      const card = mk('div', { class: 'analysis-card safe' });
+      const title = mk('p', { class: 'analysis-title' });
+      title.append(mkIcon(ICONS.ok), mk('span', null, T('statusAllClear')));
+      card.append(title, mk('p', { class: 'small muted', style: 'margin:0' }, T('statusAllClearSub')));
+      if (analysis.synergy.length > 0) {
+        const syn = mk('div', { class: 'synergy-list' });
+        const names = analysis.synergy.slice(0, 3).map(s => `${ingShort(s.ingA)} + ${ingShort(s.ingB)}`);
+        syn.appendChild(mk('span', null, `${T('statusSynergy')} ${names.join(' · ')}`));
+        card.appendChild(syn);
+      }
+      target.appendChild(card);
+      return;
+    }
+
+    // 2. High-risk avoid card
+    if (totalAvoid > 0) {
+      const card = mk('div', { class: 'analysis-card avoid' });
+      const title = mk('p', { class: 'analysis-title' });
+      title.append(mkIcon(ICONS.shield), mk('span', null, T('statusAvoidCount', { n: totalAvoid })));
+      card.appendChild(title);
+
+      for (const item of analysis.avoid) {
+        const row = mk('div', { class: 'issue-item' });
+        row.append(
+          mk('div', { class: 'issue-pair' }, `${ingShort(item.ingA)} + ${ingShort(item.ingB)}`),
+          mk('div', { class: 'small muted' }, `${stepDisplayName(item.stepA)} / ${stepDisplayName(item.stepB)}`),
+          mk('div', null, langCode() === 'zh-TW' ? item['zh-TW'] : item.en)
+        );
+        const acts = mk('div', { class: 'issue-actions' });
+        if (item.tip === 'cycle') {
+          const btnCycle = mk('button', { type: 'button', class: 'btn-inline' }, T('fixCycle'));
+          btnCycle.onclick = () => switchTab('cycle');
+          acts.appendChild(btnCycle);
+        }
+        const moveLabel = state.slot === 'pm' ? T('fixMoveAm') : T('fixMovePm');
+        const targetSlot = state.slot === 'pm' ? 'am' : 'pm';
+        const moveStep = item.stepB;
+        const btnMove = mk('button', { type: 'button', class: 'btn-inline' }, `${moveLabel}: ${stepDisplayName(moveStep)}`);
+        btnMove.onclick = () => {
+          const prev = snapshotState();
+          const st = state.steps.find(s => s.id === moveStep.id);
+          if (st) {
+            st.time = targetSlot;
+            saveState();
+            renderRoutine();
+            showToast(T('fixApplied'), { undo: () => restoreSnapshot(prev) });
+          }
+        };
+        const btnPause = mk('button', { type: 'button', class: 'btn-inline' }, `${T('fixPause')}`);
+        btnPause.onclick = () => {
+          const prev = snapshotState();
+          const st = state.steps.find(s => s.id === moveStep.id);
+          if (st) {
+            st.enabled = false;
+            saveState();
+            renderRoutine();
+            showToast(T('fixApplied'), { undo: () => restoreSnapshot(prev) });
+          }
+        };
+        acts.append(btnMove, btnPause);
+        row.appendChild(acts);
+        card.appendChild(row);
+      }
+
+      for (const tip of avoidTips) {
+        const row = mk('div', { class: 'issue-item' });
+        row.appendChild(mk('div', null, langCode() === 'zh-TW' ? tip['zh-TW'] : tip.en));
+        card.appendChild(row);
+      }
+      target.appendChild(card);
+    }
+
+    // 3. Caution & layering tips card
+    if (totalCaution > 0 || analysis.orderIssues > 0) {
+      const card = mk('div', { class: 'analysis-card caution' });
+      const title = mk('p', { class: 'analysis-title' });
+      const heading = totalCaution > 0
+        ? T('statusCautionCount', { n: totalCaution })
+        : T('statusOrderTip');
+      title.append(mkIcon(ICONS.alert), mk('span', null, heading));
+      card.appendChild(title);
+
+      if (analysis.orderIssues > 0) {
+        const row = mk('div', { class: 'issue-item' });
+        if (totalCaution > 0) row.appendChild(mk('div', null, T('statusOrderTip')));
+        const btnSort = mk('button', { type: 'button', class: 'btn-inline' }, T('fixSort'));
+        btnSort.onclick = autoSortSteps;
+        const acts = mk('div', { class: 'issue-actions' });
+        acts.appendChild(btnSort);
+        row.appendChild(acts);
+        card.appendChild(row);
+      }
+
+      for (const item of analysis.caution) {
+        const row = mk('div', { class: 'issue-item' });
+        row.append(
+          mk('div', { class: 'issue-pair' }, `${ingShort(item.ingA)} + ${ingShort(item.ingB)}`),
+          mk('div', null, langCode() === 'zh-TW' ? item['zh-TW'] : item.en)
+        );
+        card.appendChild(row);
+      }
+
+      for (const tip of cautionTips) {
+        const row = mk('div', { class: 'issue-item' });
+        row.appendChild(mk('div', null, langCode() === 'zh-TW' ? tip['zh-TW'] : tip.en));
+        if (tip.stepId && (tip.kind === 'amRetinoid' || tip.kind === 'pmSpf')) {
+          const dst = tip.kind === 'amRetinoid' ? 'pm' : 'am';
+          const btn = mk('button', { type: 'button', class: 'btn-inline' }, dst === 'pm' ? T('fixMovePm') : T('fixMoveAm'));
+          btn.onclick = () => {
+            const prev = snapshotState();
+            const st = state.steps.find(s => s.id === tip.stepId);
+            if (st) {
+              st.time = dst;
+              saveState();
+              renderRoutine();
+              showToast(T('fixApplied'), { undo: () => restoreSnapshot(prev) });
+            }
+          };
+          const acts = mk('div', { class: 'issue-actions' });
+          acts.appendChild(btn);
+          row.appendChild(acts);
+        }
+        card.appendChild(row);
+      }
+      target.appendChild(card);
+    }
+
+    // 4. Positive synergy mini note
+    if (analysis.synergy.length > 0) {
+      const card = mk('div', { class: 'analysis-card safe' });
+      const names = [...new Set(analysis.synergy.map(s => `${ingShort(s.ingA)} + ${ingShort(s.ingB)}`))].slice(0, 4);
+      card.appendChild(mk('div', { class: 'small' }, `${T('statusSynergy')} ${names.join(' · ')}`));
+      target.appendChild(card);
+    }
+  }
+
+  function autoSortSteps() {
+    const prev = snapshotState();
+    state.steps = sortStepsByLayer(state.steps);
+    saveState();
+    renderRoutine();
+    showToast(T('sortedDone'), { undo: () => restoreSnapshot(prev) });
+  }
+
+  el('sortBtn').onclick = autoSortSteps;
+  el('resetChecksBtn').onclick = () => {
+    const prev = snapshotState();
+    state.checkedIds = {};
+    saveState();
+    renderRoutine();
+    showToast(T('checksCleared'), { undo: () => restoreSnapshot(prev) });
+  };
+
+  // Step Add/Edit Dialog
+  const stepDialog = el('stepDialog');
+  const stepForm = el('stepForm');
+  const stepName = el('stepName');
+  const stepNameError = el('stepNameError');
+  const stepTime = el('stepTime');
+  const stepCategory = el('stepCategory');
+  const stepIngPicker = el('stepIngPicker');
+  const stepNote = el('stepNote');
+  const stepEnabled = el('stepEnabled');
+  const stepDeleteBtn = el('stepDeleteBtn');
+  let pickedIngs = new Set();
+
+  function populateCategorySelect() {
+    const current = stepCategory.value;
+    stepCategory.replaceChildren();
+    for (const c of CATEGORIES) {
+      stepCategory.add(new Option(catName(c.id), c.id));
+    }
+    if (current && Object.hasOwn(CATEGORY_MAP, current)) stepCategory.value = current;
+  }
+
+  function renderIngPicker() {
+    stepIngPicker.replaceChildren();
+    for (const ing of INGREDIENTS) {
+      const active = pickedIngs.has(ing.id);
+      const btn = mk('button', {
+        type: 'button',
+        class: 'ing-toggle',
+        'aria-pressed': String(active)
+      }, ingShort(ing.id));
+      btn.onclick = () => {
+        if (pickedIngs.has(ing.id)) pickedIngs.delete(ing.id);
+        else pickedIngs.add(ing.id);
+        btn.setAttribute('aria-pressed', String(pickedIngs.has(ing.id)));
+      };
+      stepIngPicker.appendChild(btn);
+    }
+  }
+
+  function openStepDialog(step = null, prefill = null) {
+    populateCategorySelect();
+    stepNameError.hidden = true;
+    editingStepId = step ? step.id : null;
+    el('stepDialogTitle').textContent = step ? T('dialogEditTitle') : T('dialogAddTitle');
+    stepDeleteBtn.hidden = !step;
+    if (step) {
+      stepName.value = stepDisplayName(step);
+      stepTime.value = step.time;
+      stepCategory.value = step.category;
+      stepNote.value = step.note || '';
+      stepEnabled.checked = step.enabled;
+      pickedIngs = new Set(step.ingredients || []);
+    } else if (prefill) {
+      stepName.value = prefill.name || '';
+      stepTime.value = prefill.time || state.slot;
+      stepCategory.value = prefill.category || 'serum';
+      stepNote.value = '';
+      stepEnabled.checked = true;
+      pickedIngs = new Set(prefill.ingredients || []);
+    } else {
+      stepName.value = '';
+      stepTime.value = state.slot;
+      stepCategory.value = 'serum';
+      stepNote.value = '';
+      stepEnabled.checked = true;
+      pickedIngs = new Set();
+    }
+    renderIngPicker();
+    stepDialog.showModal();
+    stepName.focus();
+  }
+
+  el('addStepBtn').onclick = () => openStepDialog();
+  el('stepCloseBtn').onclick = () => stepDialog.close();
+  el('stepCancelBtn').onclick = () => stepDialog.close();
+
+  stepDeleteBtn.onclick = () => {
+    if (!editingStepId) return;
+    const prev = snapshotState();
+    const target = state.steps.find(s => s.id === editingStepId);
+    state.steps = state.steps.filter(s => s.id !== editingStepId);
+    delete state.checkedIds[editingStepId];
+    saveState();
+    stepDialog.close();
+    renderAll();
+    if (target) showToast(T('stepDeleted', { name: stepDisplayName(target) }), { undo: () => restoreSnapshot(prev) });
+  };
+
+  stepForm.onsubmit = event => {
+    event.preventDefault();
+    const name = stepName.value.trim();
+    if (!name) {
+      stepNameError.hidden = false;
+      stepName.focus();
+      return;
+    }
+    stepNameError.hidden = true;
+    const time = ['am', 'pm', 'both'].includes(stepTime.value) ? stepTime.value : 'pm';
+    const category = Object.hasOwn(CATEGORY_MAP, stepCategory.value) ? stepCategory.value : 'serum';
+    const ingredients = [...pickedIngs];
+    const note = stepNote.value.trim();
+    const enabled = stepEnabled.checked;
+
+    if (editingStepId) {
+      const idx = state.steps.findIndex(s => s.id === editingStepId);
+      if (idx >= 0) {
+        const old = state.steps[idx];
+        const keepZh = old.nameZh && name === old.nameZh;
+        state.steps[idx] = {
+          ...old,
+          name: keepZh ? old.name : name,
+          nameZh: keepZh ? old.nameZh : '',
+          time, category, ingredients, note, enabled
+        };
+      }
+    } else {
+      state.steps.push({ id: makeId(), name, nameZh: '', time, category, ingredients, note, enabled });
+      if (time === 'am' || time === 'pm') state.slot = time;
+    }
+    saveState();
+    stepDialog.close();
+    switchTab('routine');
+  };
+
+  // Presets Dialog
+  const presetDialog = el('presetDialog');
+  function openPresetsDialog() {
+    const list = el('presetList');
+    list.replaceChildren();
+    const presets = makePresets();
+    for (const p of Object.values(presets)) {
+      const item = mk('div', { class: 'preset-item' });
+      const info = mk('div');
+      info.append(
+        mk('strong', null, langCode() === 'zh-TW' ? p['zh-TW'] : p.en),
+        mk('p', null, langCode() === 'zh-TW' ? p.descZh : p.descEn)
+      );
+      const btn = mk('button', { type: 'button', class: 'btn-secondary' }, T('applyPreset'));
+      btn.onclick = () => {
+        const prev = snapshotState();
+        state.steps = p.steps.map(s => ({ ...s, id: makeId(), ingredients: [...s.ingredients] }));
+        state.cycleId = p.cycleId;
+        state.checkedIds = {};
+        state.slot = p.id === 'starter' ? 'pm' : state.slot;
+        saveState();
+        presetDialog.close();
+        switchTab('routine');
+        showToast(T('presetApplied'), { undo: () => restoreSnapshot(prev) });
+      };
+      item.append(info, btn);
+      list.appendChild(item);
+    }
+    presetDialog.showModal();
+  }
+  el('presetsBtn').onclick = openPresetsDialog;
+  el('emptyTemplateBtn').onclick = openPresetsDialog;
+  el('presetCloseBtn').onclick = () => presetDialog.close();
+
+  // Render Cycling View
+  const cycleStartInput = el('cycleStartDate');
+  cycleStartInput.onchange = () => {
+    if (parseIso(cycleStartInput.value)) {
+      state.cycleStartDate = cycleStartInput.value;
+      saveState();
+      renderCycle();
+    }
+  };
+  el('cycleTodayBtn').onclick = () => {
+    const today = todayIso();
+    state.cycleStartDate = today;
+    selectedCycleDate = today;
+    saveState();
+    renderCycle();
+  };
+
+  function renderCycle() {
+    cycleStartInput.value = state.cycleStartDate;
+    const today = todayIso();
+    const todayInfo = getNightInfo(today);
+    el('cycleTodayTag').textContent = T('cycleTodayIs', { n: todayInfo.nightNumber });
+
+    const tplWrap = el('cycleTemplates');
+    tplWrap.replaceChildren();
+    for (const tpl of Object.values(CYCLE_TEMPLATES)) {
+      const card = mk('button', {
+        type: 'button',
+        class: 'template-card' + (state.cycleId === tpl.id ? ' active' : ''),
+        'aria-pressed': String(state.cycleId === tpl.id)
+      });
+      card.append(
+        mk('strong', null, langCode() === 'zh-TW' ? tpl['zh-TW'] : tpl.en),
+        mk('span', null, langCode() === 'zh-TW' ? tpl.descZh : tpl.descEn)
+      );
+      card.onclick = () => {
+        state.cycleId = tpl.id;
+        saveState();
+        renderCycle();
+      };
+      tplWrap.appendChild(card);
+    }
+
+    const grid = el('cycleGrid');
+    grid.replaceChildren();
+    const wdFmt = new Intl.DateTimeFormat(langCode() === 'zh-TW' ? 'zh-TW' : 'en-US', { weekday: 'short' });
+    for (let i = 0; i < 14; i++) {
+      const iso = addDaysIso(today, i);
+      const dt = parseIso(iso);
+      const info = getNightInfo(iso);
+      const cell = mk('button', {
+        type: 'button',
+        class: ['day-cell', iso === selectedCycleDate ? 'selected' : '', iso === today ? 'today' : ''].filter(Boolean).join(' '),
+        'data-night': info.effectiveNight,
+        'aria-pressed': String(iso === selectedCycleDate)
+      });
+      cell.append(
+        mk('span', { class: 'day-wd' }, iso === today ? T('todayBadge') : wdFmt.format(dt)),
+        mk('span', { class: 'day-date', dir: 'ltr' }, `${dt.getMonth() + 1}/${dt.getDate()}`),
+        mk('span', { class: 'day-kind' }, nightLabel(info.effectiveNight, true))
+      );
+      cell.onclick = () => {
+        selectedCycleDate = iso;
+        renderCycle();
+      };
+      grid.appendChild(cell);
+    }
+
+    // Selected day detail
+    const detail = el('cycleDayDetail');
+    detail.replaceChildren();
+    const selInfo = getNightInfo(selectedCycleDate);
+    const head = mk('div', { class: 'section-head' });
+    head.append(
+      mk('h3', null, `${selectedCycleDate} · ${nightLabel(selInfo.effectiveNight)}`),
+      mk('span', { class: 'badge badge-cat', dir: 'ltr' }, `${selInfo.nightNumber}/${selInfo.patternLength}`)
+    );
+    detail.appendChild(head);
+    const nt = NIGHT_TYPES[selInfo.effectiveNight];
+    detail.appendChild(mk('p', { class: 'muted small', style: 'margin:6px 0 10px' }, langCode() === 'zh-TW' ? nt.tipZh : nt.tipEn));
+
+    const ovRow = mk('div', { class: 'inline-wrap' });
+    ovRow.appendChild(mk('label', { class: 'small', for: 'overrideSelect', style: 'font-weight:600' }, T('cycleOverrideLabel')));
+    const ovSelect = mk('select', { id: 'overrideSelect', class: 'input-field', style: 'max-width:14rem' });
+    ovSelect.add(new Option(T('cycleFollowPattern'), ''));
+    for (const k of ['exfoliate', 'retinoid', 'recovery', 'free']) {
+      ovSelect.add(new Option(nightLabel(k), k));
+    }
+    ovSelect.value = selInfo.override;
+    ovSelect.onchange = () => {
+      if (ovSelect.value) state.cycleOverrides[selectedCycleDate] = ovSelect.value;
+      else delete state.cycleOverrides[selectedCycleDate];
+      saveState();
+      renderCycle();
+    };
+    ovRow.appendChild(ovSelect);
+    detail.appendChild(ovRow);
+
+    const pmSteps = state.steps.filter(s => s.enabled && (s.time === 'pm' || s.time === 'both'));
+    const includeList = pmSteps.filter(s => stepMatchesNight(s, selInfo.effectiveNight));
+    const skipList = pmSteps.filter(s => !stepMatchesNight(s, selInfo.effectiveNight));
+    const cols = mk('div', { class: 'cycle-detail-list' });
+    const c1 = mk('div');
+    c1.appendChild(mk('strong', { class: 'small' }, T('cycleIncluded')));
+    if (includeList.length) {
+      const ul = mk('ul');
+      for (const s of includeList) ul.appendChild(mk('li', null, stepDisplayName(s)));
+      c1.appendChild(ul);
+    } else {
+      c1.appendChild(mk('p', { class: 'muted small' }, T('cycleNoneIncluded')));
+    }
+    const c2 = mk('div');
+    c2.appendChild(mk('strong', { class: 'small' }, T('cycleSkipped')));
+    if (skipList.length) {
+      const ul = mk('ul');
+      for (const s of skipList) ul.appendChild(mk('li', { class: 'muted' }, stepDisplayName(s)));
+      c2.appendChild(ul);
+    } else {
+      c2.appendChild(mk('p', { class: 'muted small' }, '—'));
+    }
+    cols.append(c1, c2);
+    detail.appendChild(cols);
+  }
+
+  // Library & Pair Checker
+  const pairA = el('pairA');
+  const pairB = el('pairB');
+  const libSearch = el('libSearch');
+
+  function populatePairSelects() {
+    const valA = pairA.value || 'retinoid';
+    const valB = pairB.value || 'bha';
+    pairA.replaceChildren();
+    pairB.replaceChildren();
+    for (const ing of INGREDIENTS) {
+      pairA.add(new Option(ingName(ing.id), ing.id));
+      pairB.add(new Option(ingName(ing.id), ing.id));
+    }
+    pairA.value = valA;
+    pairB.value = valB;
+  }
+
+  function renderPairResult() {
+    const res = getPairInteraction(pairA.value, pairB.value);
+    const box = el('pairResult');
+    box.className = 'pair-result ' + res.level;
+    box.replaceChildren();
+    if (res.level === 'same') {
+      box.appendChild(mk('span', null, T('pairSame')));
+      return;
+    }
+    const labelMap = { avoid: 'pairAvoid', caution: 'pairCaution', synergy: 'pairSynergy', safe: 'pairSafe' };
+    box.append(
+      mk('strong', null, T(labelMap[res.level] || 'pairSafe')),
+      mk('p', null, langCode() === 'zh-TW' ? res['zh-TW'] : res.en)
+    );
+  }
+
+  pairA.onchange = renderPairResult;
+  pairB.onchange = renderPairResult;
+  libSearch.oninput = renderLibrary;
+
+  const FILTER_GROUPS = [
+    { id: 'all', key: 'groupAll' },
+    { id: 'exfoliant', key: 'groupExfoliant' },
+    { id: 'active', key: 'groupActive' },
+    { id: 'brighten', key: 'groupBrighten' },
+    { id: 'acne', key: 'groupAcne' },
+    { id: 'repair', key: 'groupRepair' },
+    { id: 'protection', key: 'groupProtection' }
+  ];
+
+  function renderLibrary() {
+    const filterRow = el('libFilters');
+    filterRow.replaceChildren();
+    for (const g of FILTER_GROUPS) {
+      const btn = mk('button', {
+        type: 'button',
+        class: 'filter-chip' + (libGroup === g.id ? ' active' : ''),
+        'aria-pressed': String(libGroup === g.id)
+      }, T(g.key));
+      btn.onclick = () => { libGroup = g.id; renderLibrary(); };
+      filterRow.appendChild(btn);
+    }
+
+    const q = libSearch.value.trim().toLowerCase();
+    const list = el('libList');
+    list.replaceChildren();
+    const items = INGREDIENTS.filter(ing => {
+      if (libGroup !== 'all' && ing.group !== libGroup) return false;
+      if (!q) return true;
+      return [ing.en, ing.shortEn, ing['zh-TW'], ing.shortZh, ing.noteEn, ing.noteZh]
+        .some(s => String(s).toLowerCase().includes(q));
+    });
+
+    for (const ing of items) {
+      const card = mk('article', { class: 'ing-card' });
+      const timeBadge = ing.bestTime === 'am'
+        ? mk('span', { class: 'badge badge-am' }, T('bestAm'))
+        : ing.bestTime === 'pm'
+          ? mk('span', { class: 'badge badge-pm' }, T('bestPm'))
+          : mk('span', { class: 'badge badge-cat' }, T('bestBoth'));
+
+      const avoids = [];
+      const syns = [];
+      for (const other of INGREDIENTS) {
+        if (other.id === ing.id) continue;
+        const rel = getPairInteraction(ing.id, other.id);
+        if (rel.level === 'avoid') avoids.push(ingShort(other.id));
+        else if (rel.level === 'synergy') syns.push(ingShort(other.id));
+      }
+
+      const head = mk('div', { class: 'section-head' });
+      head.append(mk('h3', null, ingName(ing.id)), timeBadge);
+      card.append(
+        head,
+        mk('p', null, langCode() === 'zh-TW' ? ing.noteZh : ing.noteEn)
+      );
+      if (avoids.length) {
+        const line = mk('div', { class: 'ing-rel' });
+        line.append(mk('strong', { style: 'color:var(--danger)' }, T('conflictsWith') + ' '), document.createTextNode(avoids.join(', ')));
+        card.appendChild(line);
+      }
+      if (syns.length) {
+        const line = mk('div', { class: 'ing-rel' });
+        line.append(mk('strong', { style: 'color:var(--safe)' }, T('pairsWith') + ' '), document.createTextNode(syns.join(', ')));
+        card.appendChild(line);
+      }
+      const addBtn = mk('button', { type: 'button', class: 'btn-secondary' });
+      addBtn.append(mkIcon(ICONS.plus), mk('span', null, T('addToRoutine')));
+      addBtn.onclick = () => {
+        openStepDialog(null, {
+          name: ingShort(ing.id),
+          time: ing.bestTime === 'am' ? 'am' : (ing.bestTime === 'pm' ? 'pm' : 'both'),
+          category: ing.defaultCat,
+          ingredients: [ing.id]
+        });
+      };
+      card.appendChild(addBtn);
+      list.appendChild(card);
+    }
+    renderPairResult();
+  }
+
+  // Help Dialog, Share (R053), JSON Backup / Import / Restore
+  const helpDialog = el('helpDialog');
+  el('help').onclick = () => helpDialog.showModal();
+
+  el('shareBtn').onclick = async () => {
+    const shareUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/skincare-routine/'
+      : location.origin + location.pathname;
+    const text = T('shareText');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: T('appTitle'), text, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+      showToast(T('shareCopied'));
+    } catch {
+      showToast(shareUrl, { durationMs: 3500 });
+    }
+  };
+
+  el('exportBtn').onclick = () => {
+    const payload = {
+      app: APP_ID,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = `${APP_ID}-backup-${todayIso()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(T('exportDone'));
+  };
+
+  const importFile = el('importFile');
+  el('importBtn').onclick = () => {
+    importFile.value = '';
+    importFile.click();
+  };
+  importFile.onchange = async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      const rawData = (json && typeof json === 'object' && json.data && Array.isArray(json.data.steps))
+        ? json.data
+        : json;
+      if (!rawData || !Array.isArray(rawData.steps)) throw Error('Invalid structure');
+      const next = sanitizeState(rawData);
+      if (!window.confirm(T('importConfirm', { cur: state.steps.length, next: next.steps.length }))) return;
+      const prev = snapshotState();
+      state = next;
+      saveState();
+      helpDialog.close();
+      renderAll();
+      showToast(T('importSuccess', { n: next.steps.length }), { undo: () => restoreSnapshot(prev) });
+    } catch {
+      showToast(T('importInvalid'), { durationMs: 3200 });
+    }
+  };
+
+  el('restoreBtn').onclick = () => {
+    if (!window.confirm(T('restoreConfirm'))) return;
+    const prev = snapshotState();
+    state = defaultState();
+    saveState();
+    helpDialog.close();
+    renderAll();
+    showToast(T('presetApplied'), { undo: () => restoreSnapshot(prev) });
+  };
+
+  el('reloadBtn').onclick = () => {
+    el('errorBanner').hidden = true;
+    state = loadState();
+    applyTranslations();
+    populateCategorySelect();
+    populatePairSelects();
+    renderAll();
+  };
+
+  // Keyboard shortcuts (? to open Help when not typing)
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!helpDialog.open && !stepDialog.open && !presetDialog.open) {
+        event.preventDefault();
+        helpDialog.showModal();
+      }
+    }
+  });
+
+  // Global error escape hatch
+  window.addEventListener('error', () => {
+    const b = el('errorBanner');
+    if (b) b.hidden = false;
+  });
+  window.addEventListener('unhandledrejection', () => {
+    const b = el('errorBanner');
+    if (b) b.hidden = false;
+  });
+
+  function renderAll() {
+    switchTab(state.activeTab, false);
+    if (state.activeTab !== 'routine') renderRoutine();
+    if (state.activeTab !== 'cycle') renderCycle();
+    if (state.activeTab !== 'library') renderLibrary();
+  }
+
+  // Initial boot
+  applyTranslations();
+  populateCategorySelect();
+  populatePairSelects();
+  renderAll();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'skincare-routine-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

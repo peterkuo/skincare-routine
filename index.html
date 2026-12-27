@@ -163,67 +163,7 @@
     </main>
   </div>
 
-  <!-- Add / Edit Step Dialog -->
-  <dialog id="stepDialog" aria-labelledby="stepDialogTitle">
-    <form id="stepForm" class="dialog-body" novalidate>
-      <div class="dialog-head">
-        <h2 id="stepDialogTitle" data-text="dialogAddTitle">Add routine step</h2>
-        <button id="stepCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
-      </div>
-      <div class="field-group">
-        <label for="stepName" data-text="fieldName">Product or step name</label>
-        <input id="stepName" type="text" class="input-field" maxlength="80" required>
-        <p id="stepNameError" class="field-error" hidden data-text="nameRequired"></p>
-      </div>
-      <div class="form-two">
-        <div class="field-group">
-          <label for="stepTime" data-text="fieldTime">When to apply</label>
-          <select id="stepTime" class="input-field">
-            <option value="am" data-text="amLabel">AM Morning</option>
-            <option value="pm" data-text="pmLabel">PM Evening</option>
-            <option value="both" data-text="bothShort">AM &amp; PM</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="stepCategory" data-text="fieldCategory">Texture / layer order</label>
-          <select id="stepCategory" class="input-field"></select>
-        </div>
-      </div>
-      <div class="field-group">
-        <span class="label-text" data-text="fieldIngredients">Key active ingredients (optional, multi-select)</span>
-        <div id="stepIngPicker" class="ing-picker"></div>
-      </div>
-      <div class="field-group">
-        <label for="stepNote" data-text="fieldNote">Personal note</label>
-        <input id="stepNote" type="text" class="input-field" maxlength="140">
-      </div>
-      <label class="checkbox-row">
-        <input id="stepEnabled" type="checkbox" checked>
-        <span data-text="fieldEnabled">Active in routine</span>
-      </label>
-      <div class="dialog-actions">
-        <button id="stepDeleteBtn" type="button" class="btn-danger-ghost" hidden data-text="deleteStep">Delete</button>
-        <div class="dialog-actions-right">
-          <button id="stepCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" data-text="save">Save step</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Presets Dialog -->
-  <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
-    <div class="dialog-body">
-      <div class="dialog-head">
-        <h2 id="presetDialogTitle" data-text="presetsTitle">Starter templates</h2>
-        <button id="presetCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
-      </div>
-      <p class="muted" data-text="presetsHint"></p>
-      <div id="presetList" class="preset-list"></div>
-    </div>
-  </dialog>
-
-  <!-- Help, Language, Backup, Update & Legal Dialog -->
+  <!-- Help, Language, Backup, Update & Legal Dialog (first dialog per R168) -->
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help &amp; Settings</h2>
@@ -295,6 +235,83 @@
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+  </dialog>
+
+  <!-- Add / Edit Step Dialog -->
+  <dialog id="stepDialog" aria-labelledby="stepDialogTitle">
+    <form id="stepForm" class="dialog-body" novalidate>
+      <div class="dialog-head">
+        <h2 id="stepDialogTitle" data-text="dialogAddTitle">Add routine step</h2>
+        <button id="stepCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="field-group">
+        <label for="stepName" data-text="fieldName">Product or step name</label>
+        <input id="stepName" type="text" class="input-field" maxlength="80" required>
+        <p id="stepNameError" class="field-error" hidden data-text="nameRequired"></p>
+      </div>
+      <div class="form-two">
+        <div class="field-group">
+          <label for="stepTime" data-text="fieldTime">When to apply</label>
+          <select id="stepTime" class="input-field">
+            <option value="am" data-text="amLabel">AM Morning</option>
+            <option value="pm" data-text="pmLabel">PM Evening</option>
+            <option value="both" data-text="bothShort">AM &amp; PM</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="stepCategory" data-text="fieldCategory">Texture / layer order</label>
+          <select id="stepCategory" class="input-field"></select>
+        </div>
+      </div>
+      <div class="field-group">
+        <span class="label-text" data-text="fieldIngredients">Key active ingredients (optional, multi-select)</span>
+        <div id="stepIngPicker" class="ing-picker"></div>
+      </div>
+      <div class="field-group">
+        <label for="stepNote" data-text="fieldNote">Personal note</label>
+        <input id="stepNote" type="text" class="input-field" maxlength="140">
+      </div>
+      <label class="checkbox-row">
+        <input id="stepEnabled" type="checkbox" checked>
+        <span data-text="fieldEnabled">Active in routine</span>
+      </label>
+      <div class="dialog-actions">
+        <button id="stepDeleteBtn" type="button" class="btn-danger-ghost" hidden data-text="deleteStep">Delete</button>
+        <div class="dialog-actions-right">
+          <button id="stepCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-text="save">Save step</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Presets Dialog -->
+  <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="presetDialogTitle" data-text="presetsTitle">Starter templates</h2>
+        <button id="presetCloseBtn" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <p class="muted" data-text="presetsHint"></p>
+      <div id="presetList" class="preset-list"></div>
+    </div>
+  </dialog>
+
+  <!-- Confirm Dialog (replaces window.confirm per R099) -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmTitle" data-text="backupTitle">Confirm</h2>
+      <button id="confirmCloseBtn" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <div class="dialog-actions-right">
+          <button id="confirmCancelBtn" type="button" class="btn-secondary" data-text="cancel">Cancel</button>
+          <button id="confirmOkBtn" type="button" class="btn-danger-ghost" data-text="restoreDefault">Confirm</button>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite">

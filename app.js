@@ -1180,6 +1180,26 @@
     showToast(T('exportDone'));
   };
 
+  const confirmDialog = el('confirmDialog');
+  let confirmResolver = null;
+  function openConfirmDialog(message, okLabel) {
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+      el('confirmMessage').textContent = message;
+      el('confirmOkBtn').textContent = okLabel;
+      confirmDialog.showModal();
+    });
+  }
+  function finishConfirm(ok) {
+    if (confirmDialog.open) confirmDialog.close();
+    const r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(ok);
+  }
+  el('confirmOkBtn').onclick = () => finishConfirm(true);
+  el('confirmCancelBtn').onclick = () => finishConfirm(false);
+  confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
+
   const importFile = el('importFile');
   el('importBtn').onclick = () => {
     importFile.value = '';
@@ -1196,7 +1216,7 @@
         : json;
       if (!rawData || !Array.isArray(rawData.steps)) throw Error('Invalid structure');
       const next = sanitizeState(rawData);
-      if (!window.confirm(T('importConfirm', { cur: state.steps.length, next: next.steps.length }))) return;
+      if (!(await openConfirmDialog(T('importConfirm', { cur: state.steps.length, next: next.steps.length }), T('importJson')))) return;
       const prev = snapshotState();
       state = next;
       saveState();
@@ -1208,8 +1228,8 @@
     }
   };
 
-  el('restoreBtn').onclick = () => {
-    if (!window.confirm(T('restoreConfirm'))) return;
+  el('restoreBtn').onclick = async () => {
+    if (!(await openConfirmDialog(T('restoreConfirm'), T('restoreDefault')))) return;
     const prev = snapshotState();
     state = defaultState();
     saveState();
@@ -1232,7 +1252,7 @@
     if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (!helpDialog.open && !stepDialog.open && !presetDialog.open) {
+      if (!helpDialog.open && !stepDialog.open && !presetDialog.open && !confirmDialog.open) {
         event.preventDefault();
         helpDialog.showModal();
       }
